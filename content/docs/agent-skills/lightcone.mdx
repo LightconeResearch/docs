@@ -57,8 +57,8 @@ as a specification agent, not an implementation agent. Until scoping is done, it
 only `astra.yaml` and `AGENTS.md`, adds the data files you hand it under `data/`, and writes no
 analysis code.
 
-`lc init` sets up the project: an empty specification, a uv project, a git repository whose `data/`
-and `results/` are stored with git-annex, and a MyST report. It is safe to run again, never
+`lc init` sets up the project: an empty specification, a uv project, a git repository that keeps data
+in git-annex, and a MyST report. It is safe to run again, never
 overwrites what you wrote, and commits nothing.
 
 The interview then goes through four stages, each announced with a banner so you can follow, and
@@ -83,7 +83,7 @@ inputs and outputs, keeping to one flat analysis however many stages it has, and
 metric, figure or table: every output becomes a single file, so it gets a `type`, a `format` (its
 file extension) and the command its script will be called with as soon as it is declared; the script
 itself comes later. Each input is one file under `data/`. The agent asks where each comes from: a
-file on the web or elsewhere on disk is registered with `lc register`, which leaves it where it is,
+file on the web or elsewhere on disk is registered with `lc register`, which records where a clone can read it,
 and only a small file written by hand is kept in git.
 
 </Step>
@@ -136,8 +136,8 @@ had in mind.
   be done differently and still be defensible: where papers disagreed or compared alternatives, and
   where you were uncertain. It probes the choices analysts tend to overlook, such as data exclusion,
   how variables are defined, and inference criteria, not only the choice of method.
-- **Review.** Candidate decisions go into `astra.yaml` as a batch. You confirm or set each default,
-  and drop any you reject.
+- **Review.** Candidate decisions go into `astra.yaml` as a batch. You confirm each one and choose
+  the option the baseline universe selects, or drop it.
 
 ## Resuming a project
 
@@ -187,18 +187,18 @@ integrates, so each intermediate result can be inspected:
 
 1. **Probe.** It runs the script with `lc run local -- python src/fit.py …`, under exactly the
    sandbox a recipe gets: what works there works as a recipe.
-2. **Wire.** It gives the output a `format` and a `recipe` in `astra.yaml`, and declares every input
+2. **Wire.** It gives the output its `type`, `format` and `recipe` in `astra.yaml`, and declares every input
    and decision the command uses, which is also how dependencies between outputs are declared.
 3. **Commit.** It commits its edits by path, never with `git add -A`.
 4. **Materialize.** It runs `lc materialize local <output>`, which makes what is missing or stale,
-   dependencies first, and commits each output as it lands.
+   dependencies first, and commits each result with its record.
 
 The work is done when `lc materialize --check` passes. A script that ran well under `lc run` is a
 probe, not a result: nothing counts until `lc materialize` has produced it.
 
 Each result lands at `results/<universe>/<output>.<format>`, with ASTRA's record of how it was made
-at `.astra/records/<universe>/<output>.<format>.json`; an output that is the same in every universe
-is built once, without the `<universe>/` level. ASTRA gives both places from the specification. The
+at `.astra/records/<universe>/<output>.<format>.json`; an output that uses no decision, directly or
+through what it reads, is built once, without the `<universe>/` level. ASTRA gives both places from the specification. The
 agent reads those records to answer how a result came to be; it never writes one.
 
 ### Scripts ready to be recipes
@@ -303,14 +303,14 @@ lost.
 <Accordion title="Interrupted runs and stray files">
 
 Stopping `lc run` or `lc materialize` detaches the client only: the command goes on running on the
-worker. The agent shuts the allocation down by its full id before touching `results/`, and discards
-stray files there only once the allocation has ended. A local container can outlive the allocation,
+worker. The agent shuts the allocation down by its full id before touching `results/`, and removes what
+the run left under `.lightcone/runs/` only once the allocation has ended. A local container can outlive the allocation,
 so it checks the container runtime too.
 
 </Accordion>
 <Accordion title="Clones and file contents">
 
-`data/` and `results/` are stored with git-annex, already configured by the project, so a plain
+The project's `.gitattributes` sends `data/` and `results/` to git-annex, so a plain
 `git add` of code and specification anywhere does the right thing. A data file is the exception: the
 agent brings it in with `lc register`, from its URL or its path, so that a clone can read it. A
 `git add` that fails on a filter means the working tree isn't set up: in a fresh clone, `lc init`

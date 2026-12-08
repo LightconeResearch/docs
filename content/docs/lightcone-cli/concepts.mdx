@@ -70,7 +70,7 @@ repository, `lc init` refuses rather than create a nested one.
 ### Run records
 
 Each result's commit message is a run record in DataLad's format: the command that made the result,
-its inputs, and its outputs, the result and its record.
+its inputs, and its outputs: the result and its record.
 
 ```text title="git log -1 --format=%B 36d240a"
 [DATALAD RUNCMD] fit#baseline
@@ -152,7 +152,7 @@ lc materialize "$CLUSTER" --refresh
 ```
 
 No option skips a stale result. Editing a script makes nothing stale unless the analysis declares
-the script as an input: `--refresh` remakes the results that use it.
+the script as an input: name the results that use it to `--refresh`, which remakes them.
 
 A result edited by hand is stale too: its bytes are no longer the ones its record gives, and
 `lc materialize` makes it again.
@@ -193,7 +193,7 @@ On a host with no sandbox, the recipe still runs, and `lc` says so when it runs 
 ## Checking a project
 
 - **`lc status`** shows each result's state and the commit it was made at. It runs nothing, works with
-  uncommitted changes, and always exits 0.
+  uncommitted changes, and exits 0 whenever the analysis validates.
 - **`lc materialize --check`** runs nothing either, and exits 1 if a run would make anything. Use it
   in scripts and CI.
 

@@ -128,8 +128,8 @@ cite the analysis's own outputs as their evidence, such as a figure or a table o
 - **[Agent Skills](/agent-skills)**: the `astra` skill teaches your agent the format, so it writes and
   revises `astra.yaml` with you. A hook validates the file each time the agent saves it.
 - **[Lightcone CLI](/lightcone-cli)**: `lc` executes the recipes. Each result lands at
-  `results/<universe>/<output>.<format>`, or `results/<output>.<format>` for an output with a single
-  result, and `lc` commits it with ASTRA's record of how it was made, at the same path under
+  `results/<universe>/<output>.<format>`, or `results/<output>.<format>` for an output that uses no
+  decision, directly or through what it reads, and `lc` commits it with ASTRA's record of how it was made, at the same path under
   `.astra/records/`, with `.json` added.
 - **[MySTRA](/mystra)**: the report refers to outputs, decisions and values by their path in
   `astra.yaml`, rather than copying them.

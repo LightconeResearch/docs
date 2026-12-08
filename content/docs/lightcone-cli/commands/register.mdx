@@ -17,13 +17,13 @@ lc register [OPTIONS] SOURCE PROJECT_PATH
 `PROJECT_PATH` is where the file appears in the project, `data/survey/catalog.csv` for example. It
 must be free, or already pin the same bytes, and no ignore rule may cover it. `SOURCE` is one of:
 
-- **A mounted file** outside the project, on a shared filesystem say. git-annex imports the folder
+- **A mounted file** outside the project, for example on a shared filesystem. git-annex imports the folder
   that holds it as an *archive*, without copying the file, and readers on this machine read it
   where it is. With `--ssh HOST[:/PATH]`, the archive is also advertised at that SSH address, for
   readers elsewhere.
 - **A direct HTTPS URL**, with no credentials in it. A new file is downloaded once, to compute its
   key. With `--sha256`, the digest you give is trusted and nothing is downloaded.
-- **An annexed file in a producer's checkout**, another project's say. The pin is the key that
+- **An annexed file in a producer's checkout**, for example another project's. The pin is the key that
   checkout committed, and the read address is that project's annex over SSH; `--ssh` names it where
   `lc` can't tell.
 

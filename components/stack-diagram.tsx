@@ -81,7 +81,7 @@ export function StackDiagram() {
                   </>
                 }
               >
-                git holds the code, the specification, the figures, tables and metrics, and each
+                git holds the code, the specification, the figures, metrics, tables and reports, and each
                 result&apos;s record of how it was made. git-annex holds the data, read and produced.
               </Tool>
               <Tool

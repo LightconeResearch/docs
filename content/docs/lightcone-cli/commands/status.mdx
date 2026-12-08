@@ -4,7 +4,7 @@ description: Report the state of every result, and the commit it was made at, wi
 ---
 
 Report what state each of the analysis's results is in. Reads only: it runs nothing, commits
-nothing, transfers no data, does not mind an unclean tree, and always exits `0`: a state is not a
+nothing, transfers no data, does not mind an unclean tree, and exits `0` whenever the analysis validates: a state is not a
 failure. The moment you most need to know where a project stands is when it isn't clean, so this
 verb works there.
 
