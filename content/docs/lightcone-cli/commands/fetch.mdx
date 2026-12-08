@@ -1,0 +1,90 @@
+---
+title: lc fetch
+description: Bring the bytes of results and inputs that this clone holds only pointers for.
+---
+
+Make results and named inputs available on this machine. A clone, or a pull, holds each annexed
+result as a small pointer to its bytes until they are fetched: `lc status` marks those results
+unfetched, with the remotes that hold them, and `lc fetch` brings them. Nothing is made or committed,
+and no cluster is used.
+
+## Synopsis
+
+```text
+lc fetch [OPTIONS] [TARGETS...]
+```
+
+With no targets, every result. A target narrows the fetch to:
+
+- `fit`: the output `fit`'s result in every universe that has it.
+- `fit#baseline`: exactly one result.
+- `points`: an input, by its id.
+- `previous.points`: an input of an analysis the project declares, here `previous`, at its commit.
+
+Only these: what a result reads isn't fetched with it. A target that matches nothing is an error
+listing the results and inputs that exist.
+
+## What it fetches
+
+- **Results that are `ok` or `behind`.** git-annex brings their bytes from a remote that holds them.
+- **Not results that are `stale` or `missing`.** What a remote holds of one isn't what the analysis
+  asks for, so it is left for `lc materialize` to make again.
+- **Inputs, when named.** A [registered](/lightcone-cli/commands/register) file verified in its
+  mounted archive is available in place, and isn't copied. Anything else this clone lacks is brought
+  into it.
+- **Only what git-annex keeps.** A file whose bytes another tool keeps, Git LFS for example, is
+  reported as not fetched, with that tool's name.
+
+A result that no remote holds any more is `missing` from then on, and `lc materialize` makes it
+again. `lc fetch` exits 1 if something named could not be fetched.
+
+`lc materialize` fetches what its recipes read on its own, and `lc status` needs no bytes at all.
+`lc fetch` is for reading results yourself, and for [`lc run`](/lightcone-cli/commands/run), which
+downloads nothing.
+
+## Output
+
+```text
+  ✓ fetched fit#baseline
+  ✓ fetched fit#robust
+  · stale fit_plot#robust — `lc materialize` makes it again
+  · missing summary — `lc materialize` makes it again
+
+✓ Fetched 2 result(s)
+```
+
+## Options
+
+| Option   | Default | Effect                             |
+| -------- | ------- | ---------------------------------- |
+| `--json` | off     | Emit the report as JSON on stdout. |
+
+## The JSON report
+
+```json
+{
+  "ok": true,
+  "fetched": ["fit#baseline", "fit#robust"],
+  "present": ["fit_plot#baseline"],
+  "in_place": [],
+  "left": {"fit_plot#robust": "stale", "summary": "missing"},
+  "failed": {},
+  "inputs": [],
+  "warnings": []
+}
+```
+
+`fetched` lists what this call brought, `present` what the clone already held, `in_place` the
+registered files read where they are, `left` each stale or missing result it left for a run, with its
+state, and `failed` what could not be fetched, and why. `inputs` says which of those are inputs. `ok`
+is false when `failed` isn't empty.
+
+## Examples
+
+```bash
+lc fetch                  # every result that is ok or behind
+lc fetch fit              # one output, every universe
+lc fetch fit#baseline     # one result
+lc fetch points           # one input
+lc fetch --json           # the machine-readable report
+```

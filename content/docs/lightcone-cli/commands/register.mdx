@@ -1,0 +1,83 @@
+---
+title: lc register
+description: Pin a file from outside the project at a path in it, with where readers can get it.
+---
+
+Stage an external file at a path in the project, for recipes or for independent use. The project
+records the file's git-annex key, its *pin*, and where the file can be read from, so that readers
+get it from there. Review the staged pointer and commit it with git, then declare the path as an
+input in `astra.yaml`.
+
+## Synopsis
+
+```text
+lc register [OPTIONS] SOURCE PROJECT_PATH
+```
+
+`PROJECT_PATH` is where the file appears in the project, `data/survey/catalog.csv` for example. It
+must be free, or already pin the same bytes, and no ignore rule may cover it. `SOURCE` is one of:
+
+- **A mounted file** outside the project, on a shared filesystem say. git-annex imports the folder
+  that holds it as an *archive*, without copying the file, and readers on this machine read it
+  where it is. With `--ssh HOST[:/PATH]`, the archive is also advertised at that SSH address, for
+  readers elsewhere.
+- **A direct HTTPS URL**, with no credentials in it. A new file is downloaded once, to compute its
+  key. With `--sha256`, the digest you give is trusted and nothing is downloaded.
+- **An annexed file in a producer's checkout**, another project's say. The pin is the key that
+  checkout committed, and the read address is that project's annex over SSH; `--ssh` names it where
+  `lc` can't tell.
+
+Repeat a registration to add another read address to the same pin. The same goes for an input
+already annexed in the project: register a copy of it, at its path, to give it a read address. A
+source with other bytes than the pin at `PROJECT_PATH` is refused.
+
+## Output
+
+Registering `/archive/survey/catalog.csv` with `--ssh login.example.org:/srv/survey` prints:
+
+```text
+data/survey/catalog.csv  SHA256E-s34--e2fccb2e...c24e.csv  archive survey at login.example.org:/srv/survey (shared read address)
+```
+
+The line gives the path, the pin, and where the file is read from: here the archive `survey`, named
+after the folder that holds the source, and its SSH address. `git status` shows the pointer staged.
+`lc status --files` shows a registered file's pin, where it can be read from, and whether it can be
+read here, without reaching any remote:
+
+```text
+data/survey/catalog.csv  mounted file readable  (verification pending)
+  key  SHA256E-s34--e2fccb2e...c24e.csv
+  sources  survey:catalog.csv
+  mounts  /archive/survey/catalog.csv
+  routes  login.example.org:/srv/survey
+  route_verification  untested
+```
+
+## Reading and publishing
+
+A recipe, or a probe with [`lc run`](/lightcone-cli/commands/run), reads a mounted file in place,
+and checks its bytes against the pin. A run downloads no registered file:
+[`lc fetch`](/lightcone-cli/commands/fetch) brings one from its URL or from the producer's annex, and
+reports a mounted one as available in place.
+
+The project's store holds results, not inputs, so readers of a published project get each annexed
+input from where it was registered. [`lc publish`](/lightcone-cli/commands/publish) asks git-annex
+whether each of those addresses holds the file, and refuses to publish an input that has none. An
+archive registered without `--ssh` has no address outside this machine.
+
+## Options
+
+| Option               | Default | Effect                                                                 |
+| -------------------- | ------- | ---------------------------------------------------------------------- |
+| `--ssh HOST[:/PATH]` | none    | Advertise an SSH read address: the archive's, or the producer's annex. |
+| `--sha256 HEX`       | none    | Trust this SHA-256 digest of an HTTPS file instead of downloading it.  |
+
+## Examples
+
+```bash
+lc register /archive/survey/catalog.csv data/survey/catalog.csv                # a mounted file
+lc register /archive/survey/catalog.csv data/survey/catalog.csv \
+  --ssh login.example.org:/srv/survey                                          # and its SSH address
+lc register https://example.org/survey/v2/catalog.csv data/survey/catalog.csv  # a download
+git commit -m "Register the survey catalog"                                    # commit the pin
+```

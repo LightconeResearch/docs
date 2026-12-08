@@ -1,0 +1,118 @@
+---
+title: lc publish
+description: Put the committed analysis on GitHub, and the bytes of its results in the project's store.
+---
+
+Publish the committed analysis: its commits to a repository on GitHub, and the bytes git-annex keeps
+for its results and container images to the project's *store*. Run again, it sends whatever GitHub
+and the store lack. It publishes the current branch as committed; uncommitted changes are counted
+and left out.
+
+## Synopsis
+
+```text
+lc publish [OPTIONS] [URL]
+```
+
+`URL` names the repository on GitHub, as `github.com/OWNER/NAME` or its https or ssh address. Only
+the first publication needs it: the repository is then the clone's `origin`, and `lc publish` takes
+no argument.
+
+## The first publication
+
+Until then the project isn't online, and `lc publish` says what it needs:
+
+```text
+Error: this project is not online yet. Name the repository on GitHub to publish it to, and who can read it:
+  lc publish github.com/OWNER/my-analysis --private
+  lc publish github.com/OWNER/my-analysis --public
+```
+
+Two choices are yours, and neither has a default:
+
+- **Who can read it.** `--private` creates the repository readable only by people you invite,
+  `--public` by anyone. Making a repository public is permanent, and needs a `license` under
+  `[project]` in the committed `pyproject.toml`; `--public` also makes a private repository public
+  later.
+- **Where its data lives**, once there are annexed results to send. `--data github-lfs` is the
+  repository's Git LFS storage: no other account, 2 GB per file, 10 GiB free then billed to the
+  owner, and nothing in it can be deleted. `--data /DIRECTORY` makes a new directory on your cluster,
+  which collaborators reach through the filesystem, or `--data ssh://HOST/DIRECTORY` over SSH. A
+  directory is never readable by the public.
+
+```bash
+lc publish github.com/OWNER/my-analysis --private --data github-lfs
+```
+
+Creating a repository, or making one public, takes a GitHub token: `GH_TOKEN` or `GITHUB_TOKEN` in
+the environment, or `gh auth login`. Without one, create the repository on GitHub yourself, empty,
+and publish again: git pushes with your SSH key or credential helper. The commits must exist first:
+`lc init` commits nothing, so commit the project files before the first publication.
+
+The store is declared in git-annex's branch, so every clone finds it with nothing to configure. A
+collaborator needs only `git clone` and `lc init`, then `lc fetch` reads from the store.
+
+## What it sends
+
+- **Inputs are checked, not sent.** Before sending anything, `lc` follows the committed results to
+  the inputs they were made from, at every commit their records name. Each annexed input has to be
+  readable from an address [registered](/lightcone-cli/commands/register) for it, and git-annex is
+  asked whether the address holds it; an input without one blocks the release. An input git stores
+  travels with the commits.
+- **Bytes first, then commits.** The bytes of each annexed result, and of each container image, go
+  to the store; then git-annex's log of where they are, and the branch, go to GitHub together. Where
+  some bytes couldn't be sent, neither goes, and publishing again picks up from what the store
+  already took.
+- **A result is sent only as its record gives it.** One whose bytes aren't its record's, edited by
+  hand for example, is published as the commit has it, without its bytes, and the report says so.
+  Stale or missing results are reported too. A result whose record names a commit the branch no
+  longer holds, after a rebase or a squash-merge, blocks the release, and the report names the
+  `lc materialize --refresh` that makes it again.
+- **Nothing else.** Nothing is deleted, no tag or other branch is sent, and nothing is merged: where
+  GitHub has commits this clone lacks, `git pull` first.
+
+A plain `git push` sends the commits only: other clones then find those results missing, until a
+clone that holds their bytes runs `lc publish`.
+
+## A collaborator's clone
+
+Reading from the store needs no confirmation, but sending to it does. A clone that didn't choose the
+store confirms it once, by repeating where the data goes: `lc publish` refuses until then, and names
+the `--confirm-data` to run. `lc` shows where the data goes and never confirms it by itself.
+
+## Check mode
+
+`--check` reports what isn't published, sending nothing, and exits 1 if anything isn't: bytes the
+store lacks, commits GitHub lacks, or what blocks a release. It needs no confirmation.
+
+## Options
+
+| Option                 | Default | Effect                                                                    |
+| ---------------------- | ------- | ------------------------------------------------------------------------- |
+| `--private`            | off     | Create the repository readable only by people you invite.                 |
+| `--public`             | off     | Create it readable by anyone, or make a private one public. Permanent.    |
+| `--data WHERE`         | none    | Where the project's data lives, chosen once: `github-lfs` or a directory. |
+| `--confirm-data WHERE` | none    | Confirm, once for this clone, that `WHERE` is where the data goes.        |
+| `--check`              | off     | Report what is not published, sending nothing; exit 1 if anything is not. |
+| `--json`               | off     | Emit the report as JSON on stdout.                                        |
+
+## The JSON report
+
+`ok` is false when something blocked the release, and `published` says whether GitHub and the store
+hold all of the commit. `sent` lists the files this call sent to the store, each a `result` or an
+`image`, and in check mode `unsent` those it would send. `inputs` gives each annexed input the
+results that need it and the addresses that answered for it, `failed` what blocked the release and
+why, and `nowhere` the files whose bytes are in neither this clone nor the store. `commits` and
+`unpushed` count the commits sent and still to send, and `uncommitted` the changes left out.
+
+## Examples
+
+```bash
+lc publish github.com/OWNER/my-analysis --private --data github-lfs   # first publication
+lc publish github.com/OWNER/my-analysis --private \
+  --data ssh://login.example.org/srv/data/my-analysis                # data in a directory, over SSH
+lc publish                                     # send what GitHub and the store lack
+lc publish --check                             # is everything published? (exit 1 = no)
+lc publish --public                            # make it public, for good
+lc publish --confirm-data https://github.com/OWNER/my-analysis   # once, in a collaborator's clone
+```
