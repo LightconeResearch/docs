@@ -4,17 +4,16 @@ description: Address any element of an ASTRA analysis with one dot-separated pat
 ---
 
 A **path** is a dot-separated route through the analysis tree — the same structure as `astra.yaml`,
-and the same dotted spelling the spec itself uses for element references (`when: decision.option`,
-`from: scope.id`, recipe placeholders `{inputs.id}`). Dots address elements; slashes are reserved for
-files. A path is read left-to-right: leading segments step into sub-analyses, and the first
-collection keyword fixes the target. One grammar drives every surface: the `{astra}` role, the
-`{astra}` directive, and the `{astra:*}` variants.
+and the same dotted spelling the spec itself uses in recipe placeholders such as `{inputs.id}`. Dots
+address elements; slashes are reserved for files. A path is read left-to-right: leading segments
+step into sub-analyses, and the first collection keyword fixes the target. One grammar drives every
+surface: the `{astra}` role, the `{astra}` directive, and the `{astra:*}` variants.
 
 ```text
 outputs.hubble_diagram                  an output (figure / table / metric / …)
 decisions.algorithm                     a decision
 decisions.algorithm.gp                  a child — one option of a decision
-findings.sig.fig1                       a child — one evidence record of a finding
+findings.sig.0                          a child — one evidence record of a finding
 prior_insights.recon_sharpens_bao       a prior insight
 inputs.raw_catalog                      an input
 reconstruction.outputs.xi               an output in the `reconstruction` sub-analysis
@@ -24,14 +23,14 @@ outputs                                 a whole collection (a registry)
 
 ## Collections
 
-The recognised collections are exactly the `astra.yaml` keys:
+The recognised collections are these `astra.yaml` keys:
 
 | Collection | Contains | Singular kind |
 |---|---|---|
 | `inputs` | Declared input datasets | `input` |
 | `outputs` | Figures, tables, metrics, data, reports | `output` |
 | `decisions` | Methodological choices and their options | `decision` |
-| `findings` | Claims with notes, scope, and evidence | `finding` |
+| `findings` | Claims with descriptions, scope, and evidence | `finding` |
 | `prior_insights` | Cited claims from the literature | `prior_insight` |
 | `analyses` | Nested sub-analyses | `analysis` |
 
@@ -58,11 +57,11 @@ is implied (just like `analyses.`):
 
 ```text
 decisions.<id>.<option-id>              one option of a decision
-findings.<id>.<evidence-id>             one evidence record of a finding
-prior_insights.<id>.<evidence-id>       one evidence record of a prior insight
+findings.<id>.<index>                   one evidence record of a finding
+prior_insights.<id>.<index>             one evidence record of a prior insight
 
 decisions.<id>.options.<option-id>      … the explicit long forms
-findings.<id>.evidence.<evidence-id>
+findings.<id>.evidence.<index>
 ```
 
 ## Registries
@@ -83,9 +82,17 @@ address something inside a sub-analysis, spell the scope out: `reconstruction.ou
 must use canonical collection names and exact dot-separated segments; leading slashes, empty
 segments, and trailing content are errors.
 
+A path names the collection at every level, so it is not an ASTRA address: the output that
+`astra.yaml` addresses as `reconstruction.xi` has the path `reconstruction.outputs.xi`. A path also
+names an element, not a result. For an output's result in another universe, such as
+`xi#alternate`, use the output's path and choose the universe with the `universe` option (see
+[project root and universe](/mystra/reference/configuration#project-root-and-universe));
+`universes` is not a path collection.
+
 ## IDs and labels
 
-The final path segments are the `id`s you declared in `astra.yaml` (`snake_case` by convention).
-When MySTRA needs a human-readable label — an inline reference with no display text, for instance —
-it prefers the element's `label:` (or `name:` for analyses) and falls back to the id with
-underscores replaced by spaces.
+The final path segments are the `id`s you declared in `astra.yaml` (`snake_case` by convention),
+except for evidence, which has no id in ASTRA 0.1: it is addressed by its zero-based position in
+the `evidence` list, as in `findings.sig.0`. When MySTRA needs a human-readable label — an inline
+reference with no display text, for instance — it prefers the element's `label:` and falls back to
+the id with underscores replaced by spaces.

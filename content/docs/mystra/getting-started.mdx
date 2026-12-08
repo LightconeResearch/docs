@@ -21,11 +21,10 @@ the MyST CLI (see [Prerequisites](#prerequisites)), then go straight to
 
 MySTRA renders reports *on top of* an ASTRA analysis, so you need:
 
-1. **An ASTRA project** — a directory with an `astra.yaml`, optionally one or more universe files in
-   `universes/`, and (for figures/tables/values) materialised results in `results/`. Without a
-   universe file, the SDK uses the decisions' authored defaults. New to ASTRA? Start with the
-   [ASTRA getting-started guide](https://astra-spec.org/latest/getting-started/) first, or read
-   [ASTRA](/astra) for how the Lightcone Stack uses it.
+1. **An ASTRA 0.1 project** — a directory in a Git repository with an `astra.yaml` and (for
+   figures/tables/values) materialised results in `results/`, with Git on your `PATH`. New to ASTRA?
+   Start with the [ASTRA getting-started guide](https://astra-spec.org/latest/getting-started/)
+   first, or read [ASTRA](/astra) for how the Lightcone Stack uses it.
 2. **The MyST CLI** (`mystmd`), which needs Node ≥ 20:
 
    ```bash tab="npm"
@@ -36,7 +35,7 @@ MySTRA renders reports *on top of* an ASTRA analysis, so you need:
    uv tool install mystmd     # or: pip install mystmd
    ```
 
-   Verify with `myst --version`.
+   Verify with `myst --version`. The ASTRA theme that `lc init` sets up needs MyST 1.11 or newer.
 
 There is nothing to install for MySTRA itself: MyST loads a plugin from a single bundled `.mjs` file
 referenced by URL.
@@ -50,7 +49,7 @@ lists your pages:
 version: 1
 project:
   plugins:
-    - https://github.com/LightconeResearch/MySTRA/releases/latest/download/mystra.mjs
+    - https://github.com/astra-project/MySTRA/releases/latest/download/mystra.mjs
   toc:
     - file: index.md
 site:
@@ -65,7 +64,7 @@ MySTRA is pre-1.0 and the vocabulary may change between releases. For anything y
 building, pin a specific version by swapping `latest` for a tag:
 
 ```yaml
-- https://github.com/LightconeResearch/MySTRA/releases/download/v0.0.1/mystra.mjs
+- https://github.com/astra-project/MySTRA/releases/download/v0.1.0/mystra.mjs
 ```
 
 </Callout>
@@ -76,9 +75,7 @@ MySTRA expects the standard ASTRA conventions:
 
 ```text
 my-analysis/
-├── astra.yaml          Analysis specification (decisions, findings, outputs, …)
-├── universes/
-│   └── baseline.yaml   Decision selections for the baseline universe
+├── astra.yaml          Analysis specification (decisions, universes, findings, outputs, …)
 ├── results/
 │   └── baseline/<output-id>.png               Materialised result artifacts
 ├── myst.yml            Registers the plugin; lists pages
@@ -123,14 +120,14 @@ myst start        # → http://localhost:3000
 ```
 
 That's it — no custom server and no build step of your own. MySTRA reads `astra.yaml` from the
-working directory and delegates full validation, universe selection, and resolution to the SDK. With
-multiple universe files, the SDK selects the first `.yaml` or `.yml` filename in lexical order; with
-none, it uses authored defaults.
+working directory and delegates full validation and resolution to the SDK. A page shows the first
+universe written under `universes:` in `astra.yaml`; see
+[project root and universe](/mystra/reference/configuration#project-root-and-universe) to choose
+another.
 
 <Callout title="Editing astra.yaml while the server runs">
 `myst start` watches your Markdown files, not the ASTRA spec. Whenever MyST does render a page, the
-plugin compares every file, directory listing, missing artifact, and metadata entry the SDK read
-before reusing its resolved bundle. A re-render is still triggered by a Markdown change, so after
+plugin resolves the analysis afresh. A re-render is still triggered by a Markdown change, so after
 editing `astra.yaml`, re-save any `.md` page (or restart the server) to see the update.
 </Callout>
 
@@ -140,13 +137,14 @@ editing `astra.yaml`, re-save any `.md` page (or restart the server) to see the 
 myst build --html
 ```
 
-produces a static site in `_build/html/` that you can host anywhere. All referenced result artifacts
-are copied and hashed by MyST's asset pipeline; the output is fully self-contained.
+produces a static site in `_build/html/` that you can host anywhere. The results of every figure,
+table, metric and report output are copied and hashed by MyST's asset pipeline, so the output is
+self-contained; a `data` output is named by its result's file path, not copied.
 
 ## Next steps
 
 - Learn the full [path grammar](/mystra/authoring/paths) — one idea that drives every surface.
 - Split a large report into [multiple pages](/mystra/authoring/multi-page) that mirror your
   sub-analyses.
-- Building a theme? See [theming](/mystra/reference/theming) for the classes, canonical paths, and
-  SDK publication bundle the plugin emits.
+- Building a theme? See [theming](/mystra/reference/theming) for the classes, SDK refs, and
+  publication bundle the plugin emits.

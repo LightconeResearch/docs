@@ -22,22 +22,23 @@ consistent with {astra:cite}`prior_insights.recon_sharpens_bao`.
 :::
 ```
 
-→ the decision links to its full record, the value is interpolated live from the result table
-(uncertainty included), the prior insight renders as a citation, and the figure is pulled from the
-resolved artifact binding. Edit `astra.yaml` and rerun the analysis; the report updates itself.
+→ the decision renders as its label (a rich theme opens its full record), the value is interpolated
+live from the result table (uncertainty included), the prior insight renders as a citation, and the
+figure is pulled from the resolved artifact binding. Edit `astra.yaml` and rerun the analysis; the
+report updates itself.
 
 <Callout type="warn" title="Alpha development">
 MySTRA is in active, **pre-1.0 development**. The plugin vocabulary, publication-carrier contract,
 and public API may change without notice between releases, and there are rough edges. Pin a specific
 release tag in your `myst.yml` rather than tracking `latest`, and expect breaking changes. Feedback
-and issues are very welcome on the [GitHub repo](https://github.com/LightconeResearch/MySTRA/issues).
+and issues are very welcome on the [GitHub repo](https://github.com/astra-project/MySTRA/issues).
 </Callout>
 
 ## In the Lightcone Stack
 
 Projects created with `lc init` are already set up for MySTRA: their `myst.yml` registers the
 plugin and uses the ASTRA article theme, and `index.md` is the report, ready to write. The
-[Lightcone CLI](/lightcone-cli) commits each output to `results/<universe>/<output>.<format>`, which
+[Lightcone CLI](/lightcone-cli) commits each result to `results/<universe>/<output>.<format>`, which
 is where MySTRA finds the figures, tables and values it places in the report. For an agent writing
 one up, see the last step of [Your first analysis](/guides/first-analysis#5-write-it-up).
 
@@ -57,7 +58,7 @@ is **one source of truth for the data** and the prose can focus on the argument.
 
 | Concern | Single source of truth |
 |---|---|
-| **Data** — what a decision/output/finding *is* | `astra.yaml` (+ `universes/`, `results/`) |
+| **Data** — what a decision/output/finding *is* | `astra.yaml` (+ `results/`) |
 | **Composition** — what appears, where, in what order | your `index.md` |
 | **Presentation** — how it looks | the MyST theme |
 
@@ -93,32 +94,47 @@ consistent with {astra:cite}`prior_insights.recon_sharpens_bao`.
 <Tab value="Analysis (astra.yaml)">
 
 ```yaml
-version: "1.0"
-name: BAO from the ELG sample
+spec_version: "0.1.0"
+label: BAO from the ELG sample
 
 outputs:
-  - id: alpha_table
+  alpha_table:
     type: table
     format: csv
     description: Best-fit BAO dilation parameters per tracer.
-  - id: bao_fit_plot
+    decisions: [algorithm]
+    recipe:
+      command: python fit.py {decisions.algorithm} {output}
+  bao_fit_plot:
     type: figure
     format: png
     description: Correlation function and best-fit model.
+    inputs: [alpha_table]
+    recipe:
+      command: python plot.py {inputs.alpha_table} {output}
 
 decisions:
   algorithm:
     label: Reconstruction algorithm
-    default: multigrid
     options:
       multigrid: { label: MultiGrid }
       iterative_fft: { label: Iterative FFT }
 
+universes:
+  baseline:
+    decisions: { algorithm: multigrid }
+
+prior_insights:
+  recon_sharpens_bao:
+    claim: Reconstruction sharpens the BAO peak.
+    evidence:
+      - doi: 10.1111/j.1365-2966.2012.21888.x
+
 findings:
   bao_detected:
     claim: The BAO feature is detected at high significance.
-    created_at: "2026-01-15T00:00:00Z"
-    evidence: []
+    evidence:
+      - artifact: bao_fit_plot
 ```
 
 </Tab>
@@ -128,7 +144,7 @@ findings:
 version: 1
 project:
   plugins:
-    - https://github.com/LightconeResearch/MySTRA/releases/latest/download/mystra.mjs
+    - https://github.com/astra-project/MySTRA/releases/latest/download/mystra.mjs
   toc:
     - file: index.md
 site:
@@ -161,7 +177,7 @@ linked reference list comes for free once a project bibliography is wired.
   <Card title="Reference" href="/mystra/reference/configuration">
     Configuration, and the contract for theme authors.
   </Card>
-  <Card title="GitHub" href="https://github.com/LightconeResearch/MySTRA">
+  <Card title="GitHub" href="https://github.com/astra-project/MySTRA">
     Source code, releases and issues.
   </Card>
   <Card title="ASTRA specification" href="https://astra-spec.org/">
