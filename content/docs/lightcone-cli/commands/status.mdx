@@ -1,9 +1,9 @@
 ---
 title: lc status
-description: Report the state of every output, and the commit it was made at, without running anything.
+description: Report the state of every result, and the commit it was made at, without running anything.
 ---
 
-Report what state each of the analysis's outputs is in. Reads only: it runs nothing, commits
+Report what state each of the analysis's results is in. Reads only: it runs nothing, commits
 nothing, transfers no data, does not mind an unclean tree, and always exits `0`: a state is not a
 failure. The moment you most need to know where a project stands is when it isn't clean, so this
 verb works there.
@@ -11,42 +11,46 @@ verb works there.
 ## Synopsis
 
 ```text
-lc status [OPTIONS]
+lc status [OPTIONS] [PROJECT_PATH...]
 ```
 
 ## Output
 
 ```text
-  mode:    direct
-  sandbox: landlock (fs: declared, network: allowed)
+  · ok      fit#baseline       579eea4  unfetched, on origin
+  · behind  fit#robust         c280b57  unfetched, on origin
+  · ok      fit_plot#baseline  579eea4
+  ! stale   fit_plot#robust    c280b57
+  ! missing summary            —
 
-  · current   baseline/fit       a3f1f11
-  · current   baseline/fit_plot  a3f1f11
-  · behind    robust/fit         00cc14e  made under an earlier environment
-  ! stale     robust/fit_plot    —        no manifest — it has never been materialized
-  · no recipe baseline/summary   —
-
-2 current · 1 behind · 1 stale · 1 no recipe
+2 ok · 1 behind · 1 stale · 1 missing · 2 unfetched — `lc fetch` brings them
+Not online yet — `lc publish github.com/OWNER/my-analysis --private` or `--public` puts it there
 ```
 
-The header is repository facts: which mode the project executes in (and, for a containerized
-project, the image's tag and state), and what enforcement a run on this host would get. No runtime
-and no network is needed to answer either.
+For a containerized project, a first line gives the image's tag and whether it's built. No runtime
+and no network is needed to answer that.
 
-Then one line per output the spec declares, in dependency order: its state, **the commit it was
-made at**, and, for anything not current, why. The commit column is the verb's reason to exist:
-"which code made this?" has an answer for a current output too, and for a `behind` output that
-commit is where the environment that produced it can be read back.
+Then one line per result the analysis plans, in dependency order: its state and **the commit it was
+made at**. The commit column is the verb's reason to exist: "which code made this?" has an answer for
+an `ok` result too, and for a `behind` result that commit is where the environment that produced it
+can be read back. Why a result is in its state isn't shown: `--json` and `lc materialize --check`
+give it.
+
+While the project isn't online, a last line says so, with the `lc publish` that puts it there.
 
 ## States
 
-- `current`: exactly what the spec asks for. Nothing to do.
+- `ok`: exactly what the spec asks for. Nothing to do.
 - `behind`: still what the spec asks for; the environment moved since. Left alone by runs;
   `--refresh` remakes.
-- `stale`: contradicts the project: definition changed, an input's content changed, or the output
-  was edited by hand since it was made (a *foreign write*; the offending commit is named).
-- `no recipe`: declared by the spec, but with no recipe to make it. Runs skip it, and
-  `lc materialize --check` passes over it. Write its recipe to make it.
+- `stale`: contradicts the project: its command, a decision or the content of what it reads
+  changed since its record's commit, or the result was edited by hand since it was made.
+- `missing`: never made, or made with its bytes in neither this clone nor any of its remotes. A run
+  makes it.
+
+An `ok` or `behind` result can also be *unfetched*: its bytes are on a remote and not in this clone,
+and its line names the remotes that hold them. That needs a transfer, not compute:
+[`lc fetch`](/lightcone-cli/commands/fetch) brings it.
 
 ## Report vs gate
 
@@ -54,39 +58,46 @@ commit is where the environment that produced it can be read back.
 different exit codes is how a script comes to depend on the wrong one, so the split is sharp: use
 status for eyes, check for exit codes.
 
-The gate covers only outputs that have a recipe, because it predicts what a run would do and a run
-skips the rest. An analysis is finished when the check passes and status lists no `no recipe`
-output.
-
 ## Options
 
-| Option   | Default | Effect                             |
-| -------- | ------- | ---------------------------------- |
-| `--json` | off     | Emit the report as JSON on stdout. |
+| Option    | Default | Effect                                                               |
+| --------- | ------- | -------------------------------------------------------------------- |
+| `--json`  | off     | Emit the report as JSON on stdout.                                   |
+| `--files` | off     | Show file pins, read routes, and whether each file is readable here. |
+
+`--files` takes `PROJECT_PATH`s to show only those files. It reads the index and asks no remote.
 
 ## The JSON report
 
 ```json
 {
-  "mode": "direct",
   "image": null,
-  "sandbox": "landlock (fs: declared, network: allowed)",
-  "counts": {"current": 4, "behind": 0, "stale": 0, "no recipe": 0},
-  "outputs": [
+  "environment": "urn:lightcone:env:sha256:9eb950c6...",
+  "online": false,
+  "counts": {"ok": 2, "behind": 1, "stale": 1, "missing": 1},
+  "results": [
     {
-      "output": "baseline/fit",
-      "status": "current",
+      "result": "fit#baseline",
+      "state": "ok",
       "why": "",
-      "git_sha": "a3f1f11791430d1becbe5548477b5910ab59a94a",
-      "data_version": "sha256:939e9a55...",
-      "foreign_write": ""
+      "unfetched": true,
+      "remotes": ["origin"],
+      "astra": {
+        "state": "unchanged",
+        "bytes": {"state": "absent", "kept_by": "git-annex"},
+        "record": {"address": "fit#baseline", "...": "..."},
+        "why": [],
+        "stale_inputs": []
+      }
     }
   ],
   "warnings": []
 }
 ```
 
-Per output: the state, the reason (empty for `current` and `no recipe`), the commit it was materialized at and its
-content identity (both empty if it never was), and `foreign_write`: the sha of a hand-edit's commit
-when one was detected, which the prose `why` cannot carry for a machine consumer. For a
-containerized project, `image` is `{"tag": ..., "state": "present" | "absent" | "unfetched"}`.
+Per result: the state, the reason (empty for `ok`), whether it is unfetched and which remotes hold its
+bytes, and `astra`, its status as ASTRA's checker reports it: its record, which names the commit and
+the environment it was made in, where its bytes are, and each rule it breaks, by code.
+`environment` is the project's environment as a record made now would name it; a result whose record
+names another is `behind`. For a containerized project, `image` is
+`{"tag": ..., "state": "present" | "absent" | "unfetched", "archive": ...}`.

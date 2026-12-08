@@ -4,7 +4,8 @@ description: Converge a directory into a Lightcone project, idempotently.
 ---
 
 Converge a directory into a Lightcone project. Idempotent: safe to run at any time, on an empty
-directory, a half-scaffolded one, an existing project, or a fresh clone.
+directory, a half-scaffolded one, an existing project, or a fresh clone. In a clone it sets up
+git-annex, which enables the store the project declares for its data, so `lc fetch` works there.
 
 ## Synopsis
 
@@ -21,8 +22,7 @@ files you own:
 
 - **Created if missing**: every item in the tree below. A directory that already holds an
   `astra.yaml` is *adopted*: the spec is left untouched and only the missing lightcone pieces are
-  added. A directory inside an existing git repository adopts that repository rather than nesting a
-  new one.
+  added.
 - **Repaired**: derived artifacts that have drifted: a `uv.lock` that no longer matches
   `pyproject.toml`, a `.venv` that no longer matches the lock, a managed `.gitignore` or
   `.gitattributes` entry that a newer `lc` added, an annexed repository still missing the
@@ -31,7 +31,8 @@ files you own:
 - **Blocked**: something convergence can see but must not fix by appending: a `.gitignore` rule
   that would silently swallow `results/`, a `.gitattributes` whose ordering would misroute storage.
   A blocked item names the file and line at fault, counts against convergence, and is yours to
-  resolve.
+  resolve. A directory inside another git repository, or one with submodules, is blocked too: `lc`
+  runs only at the top of a repository without them.
 - **Warned about**: advisory facts (e.g. uv falling back to file copies across filesystems).
   Warnings never affect the exit code.
 
@@ -45,7 +46,8 @@ converged. `--json` prints it machine-readable:
   "repaired": [],
   "unchanged": ["astra.yaml", "pyproject.toml", "..."],
   "blocked": [],
-  "warnings": []
+  "warnings": [],
+  "online": false
 }
 ```
 
@@ -58,8 +60,6 @@ Inside `DIRECTORY` (creating it if needed):
 
 ```text
 astra.yaml                    # an empty analysis spec, ready to fill in
-universes/
-  baseline.yaml               # the default universe (selects nothing yet)
 pyproject.toml                # the uv project — the environment's source of truth
 .python-version               # the exact interpreter, pinned
 uv.lock                       # derived: converged by correctness, not existence
@@ -87,7 +87,12 @@ Inside `.git`, convergence sets one configuration key, reported as the `annex-fi
   must run the filter, `git status` and `git diff` included: a project you cannot use until
   git-annex is back, rather than one that silently absorbed your data.
 
-That is the only thing `lc init` adds to what `git annex init` wrote. How git finds git-annex is
+In a clone whose `origin` is on GitHub, it also writes two settings that no clone gets from another,
+reported as the `publication settings` item: `remote.origin.annex-ignore`, since GitHub holds no
+bytes for git-annex, and `remote.origin.datalad-publish-depends`, so that `datalad push` sends the
+bytes to the project's store before the commits, as `lc publish` does.
+
+That is all `lc init` adds to what `git annex init` wrote. How git finds git-annex is
 still ordinary `PATH` resolution, which is why `lc` should be installed with `uv tool install`, as
 in [Install the CLI](/lightcone-cli/getting-started#install-the-cli): it puts `git-annex` on your `PATH` alongside `lc`.
 
@@ -112,6 +117,9 @@ lc init                    # in a fresh clone: rebuild .venv + the annex
 
 ## Next steps
 
+`lc init` commits nothing: review the files it made, and commit them. It ends by naming the two
+`lc publish` commands that put the project online, privately or publicly, for when you choose to.
+
 ```bash
 cd my-analysis
 # Describe your analysis in astra.yaml — inputs, outputs, recipes,
@@ -121,4 +129,5 @@ git add -A && git commit -m "First analysis"
 CLUSTER=$(lc compute launch --wait)
 lc materialize "$CLUSTER"  # make the outputs
 lc status                  # see where everything stands
+lc publish github.com/OWNER/my-analysis --private --data github-lfs   # put it online
 ```

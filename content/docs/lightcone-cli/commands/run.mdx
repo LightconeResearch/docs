@@ -51,8 +51,11 @@ has stopped; local containers may require separate termination through their run
 
 ## What it does
 
-- **Converges the environment first.** The probe syncs `.venv` to the lock before executing, so
-  what you probe is what a recipe gets.
+- **Prepares the environment first.** The probe builds the environment from the lock before
+  executing, as a run does, so what you probe is what a recipe gets.
+- **Sees the project as it stands.** The command runs on the working tree, uncommitted edits
+  included, and needs no commit. It downloads no data: a file whose bytes this clone lacks is read
+  where a repository on this machine holds them, and left out where none does.
 - **Applies the recipe policy.** The project tree is read-only apart from `results/`, declared
   inputs are readable, undeclared tools don't execute. On a containerized project, the command runs
   inside the committed image (which must already be built: the probe never builds).
@@ -62,9 +65,11 @@ has stopped; local containers may require separate termination through their run
   failure looks like a denial, the note names the path and the remedy (`uv add` for a missing
   package, an ASTRA input declaration for data, `results/` or `tempfile.mkdtemp()` for writes).
 
-A probe has no output and writes no manifest: nothing it does is recorded anywhere. Any uv project
-works: `lc run` doesn't require an `astra.yaml`, only `pyproject.toml`, `uv.lock` and `.venv` in the
-current directory.
+A probe writes no record: nothing it does is recorded anywhere. Files the command makes in
+`results/` return to the project, uncommitted, when it finishes, and one it removes there stays in
+the project. A result committed to the annex is read-only: remove it to write it again. Any uv
+project works: `lc run` doesn't require an `astra.yaml`, only `pyproject.toml` and `uv.lock` at the
+top of a git repository.
 
 ## What it is not
 
