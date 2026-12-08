@@ -1,10 +1,10 @@
 ---
 title: Core concepts
-description: What a project contains, what lc records about each output, and how it decides what to remake.
+description: What a project contains, what lc records about each result, and how it decides what to remake.
 icon: Lightbulb
 ---
 
-This page explains how `lc` works: what a project contains, what it records about each output, and
+This page explains how `lc` works: what a project contains, what it records about each result, and
 how it decides what to remake. You don't need it to use the CLI.
 
 ## What a project contains
@@ -17,7 +17,7 @@ holds an ASTRA specification and a uv project:
 - **`pyproject.toml` and `uv.lock`** describe the environment: the packages recipes can import, at
   exact versions. `lc` builds `.venv` from the lock. The lock is committed, and `.venv` isn't.
 - **The repository** holds the code, the data and the results, with their history. git stores the
-  code and the specification, and git-annex the data and results, as the
+  code and the specification, and git-annex the data and most results, as the
   [next section](#a-project-is-a-datalad-dataset) explains.
 
 Everything about the analysis is in the project. The only `lc` configuration outside it,
@@ -45,13 +45,18 @@ git-annex, so you don't need DataLad, but DataLad commands work on the project: 
 `.gitattributes`, written by `lc init`, sends data and results to git-annex and keeps everything
 else in git:
 
-| Path                              | Stored by | Why                                                    |
-| --------------------------------- | --------- | ------------------------------------------------------ |
-| `data/`                           | git-annex | Input data, which can be large                         |
-| `results/`                        | git-annex | Outputs, which can be large                            |
-| `results/**/.*.manifest.json`     | git       | Readable on a clone that has fetched no data           |
-| `.datalad/environments/*/image`   | git-annex | Container images, for containerized projects           |
-| Everything else                   | git       | The spec, code, lock and report                        |
+| Path                            | Stored by | Why                                                           |
+| ------------------------------- | --------- | ------------------------------------------------------------- |
+| `data/`                         | git-annex | Input data, which can be large                                |
+| `results/`                      | git-annex | Outputs, which can be large                                   |
+| `.astra/`                       | git       | ASTRA's records, readable on a clone that has fetched no data |
+| `README.md`, in any folder      | git       | Readable on GitHub and in a plain clone                       |
+| `.datalad/environments/*/image` | git-annex | Container images, for containerized projects                  |
+| Everything else                 | git       | The spec, code, lock and report                               |
+
+A result whose output is a `figure`, `metric`, `table` or `report` is the exception: `lc` commits it
+to git itself, whatever its size and whatever `.gitattributes` says, so GitHub and a plain clone show
+it with nothing to fetch.
 
 Annexed files stay ordinary files in your working tree, not symlinks: git-annex's *unlocked* mode,
 through the `filter=annex` attribute. A plain `git add` hands their content to git-annex, which keeps
@@ -59,137 +64,161 @@ it in `.git/annex/` and commits a small pointer in its place. `lc init` also set
 `filter.annex.required`, so that a `git add` run without git-annex on the `PATH` fails, rather than
 silently committing the data into git itself.
 
-Inside an existing git repository, `lc init` doesn't create a nested one: the project becomes a
-directory of the enclosing repository, and git-annex is set up there.
+A project is the top of its own repository, one with no submodules: inside an existing git
+repository, `lc init` refuses rather than create a nested one.
 
 ### Run records
 
-Each output's commit message is a run record in DataLad's format: the command that made the output,
-its inputs, and its outputs.
+Each result's commit message is a run record in DataLad's format: the command that made the result,
+its inputs, and its outputs, the result and its record.
 
-```text title="git log -1 --format=%B 7fa75c1"
-[DATALAD RUNCMD] fit [baseline]
+```text title="git log -1 --format=%B 36d240a"
+[DATALAD RUNCMD] fit#baseline
 
 === Do not change lines below ===
 {
  "chain": [],
- "cmd": "uv run --no-project --with 'lightcone-cli==0.5.0' -- python -m lightcone.engine.worker baseline/fit",
- "dsid": "2c1d341c-0dae-4827-a97a-5510eb672ad3",
+ "cmd": "uv run --no-project --with 'lightcone-cli==0.6.0' -- python -m lightcone.engine.worker 'fit#baseline'",
+ "dsid": "dc5662f6-e952-43e0-9aba-aee43a1a3aab",
  "exit": 0,
  "inputs": [
   "data/points.csv"
  ],
  "outputs": [
   "results/baseline/fit.json",
-  "results/baseline/.fit.manifest.json"
+  ".astra/records/baseline/fit.json.json"
  ],
  "pwd": "."
 }
 ^^^ Do not change lines above ^^^
 ```
 
-The command runs the same version of `lc` that made the output, which rebuilds the environment from
-that commit's `uv.lock`. So on any clone, `datalad rerun 7fa75c1` fetches the inputs, remakes the
-output and commits it again. A containerized run also lists its image, which `datalad rerun` fetches
+The command runs the same version of `lc` that made the result, which rebuilds the environment from
+that commit's `uv.lock`. So on any clone, `datalad rerun 36d240a` fetches the inputs, remakes the
+result and commits it again. A containerized run also lists its image, which `datalad rerun` fetches
 too. `lc build` registers each image in `.datalad/config` the way
 [datalad-container](https://docs.datalad.org/projects/container/) does.
 
 ### Clones and sharing
 
-A clone carries the history, the spec, the code and every manifest, but only pointers for annexed
-files. `git annex get` (or `datalad get`) fetches a file's content when you need it, and
-`lc materialize` fetches the declared inputs it needs on its own. `lc status` checks each output's
-inputs against its [manifest](#what-each-output-records), so it needs the inputs' content, and says so when they are missing; it
-never needs the results themselves. Fetch the inputs, and `lc status` tells you whether every result
-is current without downloading any of them.
+A clone carries the history, the spec, the code, every [record](#what-each-result-records) and the
+results git stores, but only pointers for annexed files. `lc fetch` fetches a file's content when you
+need it, and `lc materialize` fetches the declared inputs and results its recipes read on its own.
+`lc status` needs neither the inputs' content nor the results': with git-annex's default backend, a
+pointer names its file's SHA-256 hash, which ASTRA compares with the record. So on a clone that has
+fetched nothing, `lc status` tells you where every result stands, and marks each one whose bytes are
+elsewhere as unfetched.
 
-git-annex fetches content from wherever a copy is recorded. To share a project, push the git history
-to any git host, and the annexed content to a place that can store it: GitHub and similar hosts take
-only the git history, so use a server reached over SSH, a host that supports git-annex, or one of
-git-annex's [special remotes](https://git-annex.branchable.com/special_remotes/), such as an S3
-bucket. `datalad push` and `git annex copy --to` send the content there.
+git-annex fetches content from wherever a copy is recorded. GitHub takes only the git history, so
+[`lc publish`](#publishing) sends the commits there and the annexed results to the project's store.
+A plain `git push` sends the commits only: other clones then find those results missing, until
+`lc publish`, run from a clone that holds their bytes, sends them.
 
-## What each output records
+## What each result records
 
-Next to each output, `lc` writes a manifest, `.<output_id>.manifest.json`, with three hashes:
+An output has a result in each universe that builds it, at `results/<universe>/<output>.<format>`,
+or at `results/<output>.<format>` for an output built once. With each result, `lc` commits ASTRA's
+record of it, in `.astra/records/`, in the same folders as the result and named after it with
+`.json` added. The record gives:
 
-1. **The definition:** the output's recipe and the decision values it uses.
-2. **The inputs:** the content of each declared input.
-3. **The environment:** the lock, the Python interpreter, and the container image if the project
-   declares one.
+1. **The result:** the hash and size of its file.
+2. **The commit** the run started from.
+3. **The inputs:** the hash and size of each file its recipe read.
+4. **The environment:** `urn:lightcone:env:` and a hash of the lock, the Python version, uv's
+   install settings, and the container image's declaration if the project declares one.
 
-The manifest also records the git commit the run started from. `lc status` and `lc materialize`
-compare these hashes with the project to give each output a state:
+The record also names the runner, `lightcone-cli` and its version, and when the recipe ran.
+`lc status` and `lc materialize` ask ASTRA's checker to compare each record with the project, and
+give each result a state:
 
-| State     | Meaning                                                                    | What `lc materialize` does |
-| --------- | -------------------------------------------------------------------------- | -------------------------- |
-| `current` | Matches the spec, the inputs and the environment                           | Nothing                    |
-| `stale`   | The spec now defines it differently, or an input's content changed         | Remakes it                 |
-| `behind`  | Matches the spec and the inputs, but the environment changed since         | Reports it, and leaves it  |
+| State     | Meaning                                                                                    | What `lc materialize` does |
+| --------- | ------------------------------------------------------------------------------------------ | -------------------------- |
+| `ok`      | Nothing it is made from changed since its record's commit, and the environment is the same | Nothing                    |
+| `stale`   | Its command, a decision or the content of what it reads changed since that commit          | Remakes it                 |
+| `missing` | It has no record, or its bytes are in neither this clone nor any of its remotes            | Makes it                   |
+| `behind`  | As `ok`, but made under an earlier environment                                             | Reports it, and leaves it  |
 
-A stale output no longer matches the analysis, so `lc materialize` remakes it. A behind output still
+A stale result no longer matches the analysis, so `lc materialize` remakes it. A behind result still
 does; only the environment changed. That happens often: adding a package for a plotting script
-re-locks the whole project, and remaking days of computation for that would be wasted. The manifest
-records the commit the output was made at, and that commit's `uv.lock` rebuilds its environment if
+re-locks the whole project, and remaking days of computation for that would be wasted. The record
+names the commit the result was made at, and that commit's `uv.lock` rebuilds its environment if
 you need it.
 
-To remake behind outputs as well, before a release for example, add `--refresh`:
+To remake behind results as well, before a release for example, add `--refresh`, which remakes every
+result whatever its state, or each one you name:
 
 ```bash
 lc materialize "$CLUSTER" --refresh
 ```
 
-`--refresh` doesn't remake current outputs, and no option skips stale ones.
+No option skips a stale result. Editing a script makes nothing stale unless the analysis declares
+the script as an input: `--refresh` remakes the results that use it.
 
-An output edited by hand is stale too. Each output is committed by the run that made it, so a later
-commit that changes it isn't a run record: `lc status` reports the output as stale and names that
-commit.
+A result edited by hand is stale too: its bytes are no longer the ones its record gives, and
+`lc materialize` makes it again.
+
+An `ok` or `behind` result whose bytes this clone lacks, and one of its remotes holds, is also
+*unfetched*: that takes a transfer, not compute. `lc fetch` brings it, and a run fetches it only where
+a recipe reads it.
 
 ## How results are committed
 
-`lc` commits results to the project's repository, where git-annex stores them. Two rules follow:
+`lc` commits results to the project's repository, where git or git-annex stores them. Two rules
+follow:
 
 - **Commit before you run.** `lc materialize` refuses to start with uncommitted changes, because
-  each output records the commit of the code that made it.
-- **Each output is committed as it's made**, with its manifest, in a commit whose message is a
-  [run record](#run-records). If a recipe fails, its partial output is removed. `git log` shows every
-  run.
+  each record names the commit of the code that made its result. Recipes run in a checkout of that
+  commit under `.lightcone/runs/`, so a recipe that fails leaves nothing in your working tree.
+- **Each result is committed with its record**, in a commit of its own whose message is a
+  [run record](#run-records). Once every recipe of the run has finished, or the run is cut short,
+  `lc` commits the results that were made, in dependency order. `git log` shows every run.
 
-Only `lc` writes to `results/`. Don't add or edit files there yourself: they would have no manifest
+Only `lc` writes to `results/`. Don't add or edit files there yourself: they would have no record
 or run record.
 
 ## Direct and containerized execution
 
 The project decides how recipes run; there is no setting for it.
 
-- **Direct** (the default): recipes run on the host, in the project's `.venv`, inside a sandbox:
-  Landlock on Linux, Seatbelt on macOS. The project is read-only to them, except the directory their
-  output goes to, and tools the project doesn't declare don't run.
+- **Direct** (the default): recipes run on the host, in an environment built from the project's
+  lock, inside a sandbox: Landlock on Linux, Seatbelt on macOS. The project is read-only to them,
+  except the directory their output goes to, and tools the project doesn't declare don't run.
 - **Containerized**: declaring `[tool.lightcone.image]` in `pyproject.toml` makes recipes run in a
   container image built from that declaration. [`lc build`](/lightcone-cli/commands/build) commits
   the image to the repository, so a clone gets the exact image without a registry or credentials.
-  `lc status` shows the mode and whether the image is built.
+  `lc status` shows the image and whether it is built.
 
-Each manifest records, in its `hermeticity` field, the isolation the run actually had. On a host with
-no sandbox, the recipe still runs, and its manifest says so.
+On a host with no sandbox, the recipe still runs, and `lc` says so when it runs it.
 
 ## Checking a project
 
-- **`lc status`** shows each output's state and the commit it was made at. It runs nothing, works with
+- **`lc status`** shows each result's state and the commit it was made at. It runs nothing, works with
   uncommitted changes, and always exits 0.
 - **`lc materialize --check`** runs nothing either, and exits 1 if a run would make anything. Use it
-  in scripts and CI. It covers only outputs that have a recipe: `lc status` lists any declared
-  without one as `no recipe`.
+  in scripts and CI.
 
 Both take `--json`. In the check's report, `up_to_date` is the key to test.
 
 ## Publishing
 
-Declaring a `license` under `[project]` in `pyproject.toml` marks the project for publication. From
-then on, each `lc materialize` keeps an [RO-Crate](https://www.researchobject.org/ro-crate/),
-`ro-crate-metadata.json`, at the project root: a description of the project, its outputs and the runs
-that made them. The repository is the crate, so to deposit the project, archive the repository, with
-`git archive` for example.
+`lc publish` puts a project online: its commits on GitHub, and the annexed bytes of its results and
+container images in the project's *store*. The first publication names the repository, who can read
+it, and where its data lives:
+
+```bash
+lc publish github.com/OWNER/my-analysis --private --data github-lfs
+```
+
+`--data` chooses the store, once: the repository's Git LFS storage, `github-lfs`, or a new directory
+on your cluster, given as a path or as `ssh://HOST/DIRECTORY`. The store is declared in git-annex's
+branch, so every clone finds it: a collaborator runs `git clone` and `lc init`, then `lc fetch`. From
+then on, `lc publish` with no argument sends what GitHub and the store lack, the bytes before the
+commits. `--public` makes the repository readable by anyone, permanently, and needs a `license` under
+`[project]` in `pyproject.toml`.
+
+The store doesn't take inputs. An annexed input has to be readable where it comes from, registered
+with [`lc register`](/lightcone-cli/commands/register), and `lc publish` refuses to publish one that
+has no such address. An input git stores travels with the commits.
 
 ## Where to next
 
