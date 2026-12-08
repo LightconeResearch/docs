@@ -5,7 +5,7 @@ icon: Sparkles
 ---
 
 ASTRA, the Agentic Schema for Transparent Research Analysis, is an open specification for describing
-a research analysis in one YAML file, `astra.yaml`. Your code says how the analysis runs; `astra.yaml`
+a research analysis in a YAML file, `astra.yaml`. Your code says how the analysis runs; `astra.yaml`
 says what it is: its inputs and outputs, the methodological choices behind them, and the evidence for
 those choices. Anyone who picks up the work, an agent or a person, can read it without reading the
 code.
@@ -23,7 +23,7 @@ Lightcone Stack.
 
 ## What an analysis records
 
-An ASTRA record is a graph: each element is a node, and the fields that name other elements are its
+An ASTRA analysis is a graph: each element is a node, and the fields that name other elements are its
 edges. Here is a slice of one, an example from [Price-Whelan & Bonaca (2018)](https://arxiv.org/abs/1805.00425),
 *Off the beaten path: Gaia reveals GD-1 stars outside of the main stream*:
 
@@ -31,29 +31,33 @@ edges. Here is a slice of one, an example from [Price-Whelan & Bonaca (2018)](ht
 
 Inputs feed the outputs that list them, and one output can feed another. Each decision parameterizes
 the outputs whose recipes use it, and an option can cite the prior insight that backs it; the filled
-options are each decision's default. A finding cites the outputs that support it.
+options are the ones the baseline universe selects. A finding cites the outputs that support it.
 
 Each element type in full:
 
 | Element        | What you record                                                          |
 | -------------- | ------------------------------------------------------------------------ |
-| Inputs         | The datasets, files and upstream analyses you use                        |
+| Inputs         | The data files the analysis reads                                        |
 | Outputs        | The metrics, figures, tables and other artifacts you intend to produce   |
 | Recipes        | The command that produces each output from its declared inputs and choices |
 | Decisions      | Methodological choices, their alternatives, and the reasons for them     |
+| Universes      | Complete sets of choices, each selecting one option for every decision   |
 | Prior insights | Existing knowledge, with its evidence, that informs the approach         |
 | Findings       | Claims supported by the analysis's outputs                               |
+| Analyses       | Sub-analyses, each in a folder with its own `astra.yaml`, and other analyses read at a fixed commit |
 
 ### Decisions
 
 Results depend on choices, such as which data to include or which prior to assume. In most research
 code those choices sit in scattered scripts and in people's heads. In ASTRA each one is a
-**decision**: it lists the options you considered, records why the choice matters, and names the
-default. An output lists the decisions it depends on, and its recipe receives the chosen option:
+**decision**: it lists the options you considered and records why the choice matters. An output
+lists the decisions it depends on, and its recipe receives the chosen option. A **universe** chooses
+one option for every decision, and an output that depends on a decision has a result in each
+universe:
 
 ```yaml title="astra.yaml (excerpt)"
 outputs:
-  - id: fit_params
+  fit_params:
     type: table
     format: csv
     description: Slope, intercept and scatter for the fitted relation.
@@ -70,15 +74,23 @@ decisions:
   fit_method:
     label: Fitting method
     rationale: The fitting method determines how outliers influence the inferred relation.
-    default: ordinary_least_squares
     options:
       ordinary_least_squares:
         label: Ordinary least squares
       robust_linear:
         label: Robust linear fit
+
+universes:
+  baseline:
+    decisions:
+      fit_method: ordinary_least_squares
+  robust:
+    decisions:
+      fit_method: robust_linear
 ```
 
-An option can also list the [prior insights](#prior-insights) that back it.
+`fit_params` has two results, `fit_params#baseline` and `fit_params#robust`. An option can also list
+the [prior insights](#prior-insights) that back it.
 
 ### Prior insights
 
@@ -90,14 +102,11 @@ potential options rests on this insight from Bovy (2015):
 ```yaml title="astra.yaml (Price-Whelan & Bonaca 2018 example, shortened)"
 prior_insights:
   mwpotential2014_composition:
-    id: mwpotential2014_composition
     claim: >-
       galpy's MWPotential2014 is a three-component Milky Way model: a power-law bulge,
       a Miyamoto–Nagai disk and an NFW dark-matter halo, fit to dynamical data.
-    created_at: '2026-09-10T13:30:00Z'
     evidence:
-      - id: ev2
-        doi: "10.1088/0067-0049/216/2/29"
+      - doi: "10.1088/0067-0049/216/2/29"
         quote:
           exact: >-
             The galpy.potential module also contains a model MWPotential2014 for the
@@ -105,7 +114,7 @@ prior_insights:
             easy-to-use model in cases where a realistic model for the Milky Way is
             required.
         location:
-          page: 7
+          value: page=7
 ```
 
 The `astra` command can [check each quote against its paper](#the-astra-command): a quote that
@@ -118,25 +127,26 @@ cite the analysis's own outputs as their evidence, such as a figure or a table o
 
 - **[Agent Skills](/agent-skills)**: the `astra` skill teaches your agent the format, so it writes and
   revises `astra.yaml` with you. A hook validates the file each time the agent saves it.
-- **[Lightcone CLI](/lightcone-cli)**: `lc` executes the recipes. Each output that `lc` runs needs a
-  `format`, a `recipe`, and its `inputs` and `decisions` declared; its file lands in `results/`,
-  next to a manifest that records how it was made.
+- **[Lightcone CLI](/lightcone-cli)**: `lc` executes the recipes. Each result lands at
+  `results/<universe>/<output>.<format>`, or `results/<output>.<format>` for an output with a single
+  result, and `lc` commits it with ASTRA's record of how it was made, at the same path under
+  `.astra/records/`, with `.json` added.
 - **[MySTRA](/mystra)**: the report refers to outputs, decisions and values by their path in
   `astra.yaml`, rather than copying them.
 - **[Lightcone Lab](/lightcone-lab)**: the workbench shows the analysis as an inventory and a
   pipeline.
 
-Keep the `version:` field that `lc init` writes: it is the version of the ASTRA schema, separate from
-the version of any tool.
+Keep the `spec_version:` field that `lc init` writes: it is the version of the ASTRA schema, separate
+from the version of any tool.
 
 ## The `astra` command
 
-[astra-tools](https://github.com/LightconeResearch/astra-tools) provides the `astra` command, which
-validates and inspects a specification. Install it with uv, at the version the current Lightcone CLI
-expects:
+[astra-tools](https://github.com/astra-project/astra-tools) provides the `astra` command, which
+validates and inspects a specification, and checks each result against its record. Install it with
+uv, at the version the current Lightcone CLI expects:
 
 ```bash
-uv tool install astra-tools@0.2.18
+uv tool install astra-tools@0.3.0
 ```
 
 Then run it from your project directory:
@@ -144,6 +154,7 @@ Then run it from your project directory:
 ```bash
 astra validate
 astra info
+astra status
 ```
 
 With no file name, `validate` checks every specification file in the project.
@@ -156,10 +167,10 @@ astra paper add 10.1088/0067-0049/216/2/29 --pdf bovy2015.pdf
 astra validate astra.yaml --verify-evidence
 ```
 
-Without `--pdf`, `paper add` downloads the paper itself: arXiv DOIs straight from arXiv, and other
-DOIs from an open-access copy when one exists. Publisher DOIs often have none, as for Bovy (2015)
-above, so download the PDF yourself and register it with `--pdf`. Evidence that cites the analysis's
-own outputs is skipped until those outputs exist.
+Without `--pdf`, `paper add` downloads only arXiv DOIs (`10.48550/arXiv.<id>`), from arXiv. For any
+other DOI, as for Bovy (2015) above, download the PDF yourself and register it with `--pdf`. Evidence
+that cites the analysis's own outputs has no paper to check, so `--verify-evidence` skips it;
+`astra status` gives it the status of the result it cites.
 
 The agent plugin runs `astra` with its own pinned version, so you only need to install it to check
 things yourself.
@@ -168,5 +179,8 @@ things yourself.
 
 - [Getting started with ASTRA](https://astra-spec.org/latest/getting-started/): the format on its
   own, without Lightcone.
-- [Specification reference](https://astra-spec.org/latest/specification/): every element and field.
-- [CLI reference](https://astra-spec.org/latest/cli/): validation, inspection and paper tools.
+- [Specification](https://astra-spec.org/latest/specification/): the format, and the rules every
+  analysis and record follows.
+- [Field reference](https://astra-spec.org/latest/elements/): every field.
+- [CLI reference](https://astra-spec.org/latest/tools/cli/): validation, inspection, result checks
+  and paper tools.
