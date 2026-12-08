@@ -338,8 +338,8 @@ instead of restating it.
   with `{astra:value}` roles.
 - **A report that builds isn't a report that resolved.** A broken reference doesn't fail the build.
   The agent runs a plain `myst build` and reads its diagnostics, and checks plain `{astra}` references
-  against the specification itself, since a mistyped id renders as ordinary-looking text with no
-  error.
+  against the specification itself, since a mistyped id renders as ordinary-looking text, and only a
+  ⚠️ warning in the build's output shows it.
 - **The report shows one universe.** MySTRA renders the first universe written under `universes:` in
   `astra.yaml`, so reordering them changes the one the report shows. The agent keeps the intended
   one first, or names it in a page's frontmatter, and materializes before rendering anything you
