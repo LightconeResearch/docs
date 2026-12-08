@@ -15,7 +15,7 @@ MyST loads a plugin from a single bundled `.mjs` file referenced by URL — ther
 version: 1
 project:
   plugins:
-    - https://github.com/LightconeResearch/MySTRA/releases/latest/download/mystra.mjs
+    - https://github.com/astra-project/MySTRA/releases/latest/download/mystra.mjs
   toc:
     - file: index.md
 site:
@@ -23,49 +23,64 @@ site:
 ```
 
 The `…/releases/latest/download/…` URL always tracks the newest release; pin a specific version by
-swapping `latest` for a tag (e.g. `download/v0.0.1/`). MyST fetches and caches the file on the first
+swapping `latest` for a tag (e.g. `download/v0.1.0/`). MyST fetches and caches the file on the first
 build. All other `myst.yml` settings — theme, numbering, math macros, bibliography, export targets —
 are [standard MyST project configuration](https://mystmd.org/guide/frontmatter).
 
-Projects created with `lc init` already have this plugin line, with `latest`; their `site.template`
-is the ASTRA article theme rather than `book-theme`.
+Projects created with `lc init` already have this plugin line, pinned to a release tag; their
+`site.template` is the ASTRA article theme, also pinned, rather than `book-theme`.
 
 ## Project root and universe
 
 MySTRA reads `astra.yaml` from the working directory — run `myst` from the ASTRA project root. The
-SDK selects the first `.yaml` or `.yml` universe filename in lexical order when files exist, or uses
-authored defaults when they do not. That resolved universe determines decision selections, active
-conditional records, and artifact bindings.
+SDK resolves every universe declared under `universes:` in that file, and a page shows the first of
+them, in the order they are written; a page scoped to a sub-analysis uses the root's universes too.
+That universe determines the decision selections and the results the page shows. To choose another,
+name it as a complete ref in the page's frontmatter, on a block with `:universe:`, or on a value with
+`universe=`:
+
+```yaml
+astra_universe: universes.alternate
+```
+
+MyST warns that it ignores the `astra_universe` and `astra_scope` frontmatter keys; MySTRA reads them
+from the page itself.
 
 The SDK validates the complete project before rendering. Structural or reference errors are reported
-through MyST with their source file, authored path, and validation code; MySTRA does not publish a
-partial resolved bundle. The affected syntax remains visibly represented by fallback error text so a
-preview never hides the failure.
+through MyST with their source file, JSON Pointer and line, and validation code; MySTRA does not
+publish a partial resolved bundle. The affected syntax remains visibly represented by fallback error
+text so a preview never hides the failure.
 
 ## Results layout
 
 MySTRA delegates artifact resolution to `@astra-spec/sdk`. The SDK never scans the results tree; it
-derives each known location deterministically:
+takes each result's place from ASTRA:
 
 ```text
-results/<universe-id>/<output-id>.<format>                  # root output
-results/<universe-id>/<analysis-id>.<output-id>.<format>   # inline child
+results/<universe-id>/<output-id>.<format>     # a result in one universe
+results/<output-id>.<format>                   # an output built once
 ```
 
-Deeper inline analysis ids continue the dotted namespace. A path-backed sub-analysis starts a fresh
-`results/` namespace at its own project root. Every materialized artifact becomes an SDK binding and
-is handed to MyST's asset pipeline, which hashes and copies it into the build.
+A sub-analysis is a folder declared under `analyses:`, with its own `results/` folder, and an
+analysis declared at a commit is read from that commit. Every materialized result of a figure,
+table, metric or report output, in every universe, is handed to MyST's asset pipeline, which hashes
+and copies it into the build. The results of `data` outputs are neither read nor copied: a placed
+data output shows its label and its result's file path.
+
+MySTRA needs no records to render a result. ASTRA's records of the results, under
+`.astra/records/`, reach a rich theme through the SDK's status report, as provenance; a result whose
+record is missing or stale is still shown.
 
 ## Caching and live reload
 
-- The resolved SDK bundle is shared across pages. The cache tracks every file, directory listing,
-  missing artifact, and metadata entry the SDK reads; a changed nested analysis, universe set, or
-  materialized artifact invalidates it.
-- `myst start` watches **Markdown files only**. After editing `astra.yaml` or a universe file,
-  re-save any `.md` page (or restart the server) to trigger a re-render — the plugin will pick up the
-  fresh spec at that point.
-- Result artifacts are part of cache freshness, but MyST still needs a Markdown save or restart to
-  trigger the plugin transform after an external tool writes one.
+- Pages rendered at the same time share one resolution of the project. Nothing is kept after that:
+  each later render resolves the project afresh, so a changed spec, nested analysis, record or result
+  is always picked up.
+- `myst start` watches **Markdown files only**. After editing `astra.yaml`, re-save any `.md` page
+  (or restart the server) to trigger a re-render — the plugin will pick up the fresh spec at that
+  point.
+- MyST also needs a Markdown save or restart to trigger the plugin transform after an external tool
+  writes a result.
 
 ## Two render modes
 
@@ -73,8 +88,8 @@ is handed to MyST's asset pipeline, which hashes and copies it into the build.
   clean and readable: decisions are dropdowns, outputs are real figures/tables, findings and prior
   insights are cards, numbers show their value, and inline references show a plain label. **No user
   CSS required.**
-- **Rich — a dedicated ASTRA theme.** A MyST theme keyed on the `astra-*` classes and canonical paths
-  can add shared ASTRA UI components, record dialogs, and branded treatments, driven by the SDK
+- **Rich — a dedicated ASTRA theme.** A MyST theme keyed on the `astra-*` classes and SDK refs can
+  add shared ASTRA UI components, record dialogs, and branded treatments, driven by the SDK
   [publication bundle](/mystra/reference/theming) baked into the build. The only change is the
   `site.template:` line.
 
