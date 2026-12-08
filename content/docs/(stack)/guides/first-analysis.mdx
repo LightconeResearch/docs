@@ -43,21 +43,21 @@ and a residuals panel.
 ```
 
 The agent opens with a short interview about the question and the structure of the analysis; answer
-its questions. It sets up the project with `lc init`, from the [Lightcone CLI](/lightcone-cli), then
-writes the analysis down in `astra.yaml` and shows you a summary. A hook validates the file each time it is saved. You should see something
+its questions. It sets up the project with `lc init`, from the [Lightcone CLI](/lightcone-cli),
+registers the data file from its URL with `lc register`, then writes the analysis down in
+`astra.yaml` and shows you a summary. A hook validates the file each time it is saved. You should see something
 like this:
 
 ```yaml title="astra.yaml (excerpt)"
 inputs:
-  - id: union21
-    type: data
-    source: data/SCPUnion2.1_mu_vs_z.txt
+  union21:
+    path: data/SCPUnion2.1_mu_vs_z.txt
     description: >
       Union2.1 SN Ia compilation: 580 supernovae from z = 0.015 to 1.414. The distance
       moduli assume h = 0.7, as given in the file's header.
 
 outputs:
-  - id: best_fit
+  best_fit:
     type: metric
     format: json
     description: Best-fit Omega_Lambda with its uncertainty, chi-squared and degrees of freedom.
@@ -65,7 +65,7 @@ outputs:
     recipe:
       command: python src/fit.py --data {inputs.union21} --out {output}
 
-  - id: hubble_diagram
+  hubble_diagram:
     type: figure
     format: png
     description: Distance modulus with the best-fit curve, and residuals below it.
@@ -81,8 +81,8 @@ Nothing has run yet: this is the plan, and it is yours to question before any co
 ## 2. Produce the results
 
 ```text
-Download the data file into data/. Then implement the analysis: write the scripts
-the recipes call, produce both outputs, and show me the Hubble diagram.
+Implement the analysis: write the scripts the recipes call, produce both outputs,
+and show me the Hubble diagram.
 ```
 
 The agent starts a compute allocation on your machine, adds the packages it needs to the project's
@@ -92,12 +92,12 @@ with a record of how it was made. You can look for yourself:
 
 ```bash
 lc status
-ls results/baseline
+ls results
 ```
 
-Each output is a file in `results/baseline/`, named after its `id`, next to a manifest that records
-the recipe, the decisions, the code version and the hashes of everything that went in. One number
-comes back: **Ω<sub>Λ</sub> = 0.722 ± 0.013**.
+Each output is a file in `results/`, named after its `id`. ASTRA's record of it, in
+`.astra/records/`, gives the commit it was made from, the environment, and the hashes of everything
+that went in. One number comes back: **Ω<sub>Λ</sub> = 0.722 ± 0.013**.
 
 ![Two-panel Union2.1 Hubble diagram: distance modulus against redshift with the best-fit flat ΛCDM curve, and residuals below.](./hubble_two_panel.png)
 
@@ -123,8 +123,7 @@ prior_insights:
       Suzuki et al. (2012) constrain the dark energy density from these supernovae alone,
       in a flat universe, to Omega_Lambda = 0.705 (+0.040, -0.043) including systematic errors.
     evidence:
-      - id: suzuki_2012_sne_alone_flat_lcdm
-        doi: "10.48550/arXiv.1105.3470"
+      - doi: "10.48550/arXiv.1105.3470"
         quote:
           exact: "In a flat Universe, SNe Ia alone constrain the dark-energy density, ΩΛ, to be ΩΛ = 0.705+0.040−0.043 including systematics"
         location:
@@ -134,15 +133,12 @@ prior_insights:
 To run the check yourself:
 
 ```bash
-uvx astra-tools@0.2.18 validate astra.yaml --verify-evidence
+uvx astra-tools@0.3.0 validate astra.yaml --verify-evidence
 ```
 
 ```text
-✓ Schema validation passed
-✓ Semantic validation passed
-
-Verifying evidence...
-✓ Evidence (prior_insights): 1/1 verified
+astra.yaml: valid, 0 error(s), 0 warning(s)
+Evidence (prior_insights): 1/1 verified
 ```
 
 The central values agree, but look at the error bars.
@@ -166,8 +162,8 @@ and produce the results in both.
 
 The error column matches the covariance without systematics: the fit has been statistical only. The
 agent records that as a decision with two options, adds a universe for the new one, and asks `lc` for
-the results. `lc` reuses the outputs that are still up to date and runs only what the new universe
-needs:
+the results. Each output now has a result in each universe, in `results/baseline/` and
+`results/systematics/`, so `lc` makes all four:
 
 ```bash
 lc status
