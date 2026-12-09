@@ -24,6 +24,41 @@ git config --global user.name "Ada Lovelace"
 git config --global user.email "ada@example.org"
 ```
 
+## "Permission denied" on every file in a devcontainer on a Mac [#devcontainer-permission-denied]
+
+In a container on Docker Desktop for Mac, such as a VS Code devcontainer, commands under `lc run`
+and recipes can fail to read even the project's own files:
+
+```text
+$ lc run "$CLUSTER" -- cat pyproject.toml
+cat: pyproject.toml: Permission denied
+
+this ran under the lc sandbox (landlock) — a permissions or missing-file error can mean the command reached for something outside the declared environment
+```
+
+Python stops before it starts, unable to read its environment's `pyvenv.cfg`, and lc's suggestion
+to `uv add` a package does not apply.
+
+The project is a folder on the Mac that Docker Desktop shares into the container, and lc's sandbox
+on Linux, Landlock, cannot grant access to files on that share. If `mount | grep fakeowner` lists
+the project's folder, this is what you are seeing. Any one of these avoids it:
+
+1. **Share the folder through gRPC FUSE.** In Docker Desktop's Settings, under General, set the
+   file sharing implementation to gRPC FUSE, apply and restart, then reopen the project in its
+   container. The project stays in its folder on the Mac; file access is slower than with
+   VirtioFS, the default. Docker VMM offers only VirtioFS, so if it is your virtual machine
+   manager, choose the Apple Virtualization framework first.
+2. **Keep the project in a container volume.** In VS Code, run "Dev Containers: Clone Repository
+   in Container Volume…" and work in that copy. File access is fast; the files are no longer in a
+   folder on the Mac, and reach it through git.
+3. **Run lc on the Mac itself.** Outside a container, lc uses macOS's sandbox, Seatbelt, which
+   reads any folder. The project stays in its folder on the Mac; lc and uv are installed on the
+   Mac rather than in the container.
+
+Once you have picked one, run `lc run "$CLUSTER" -- cat pyproject.toml` again: it prints the file.
+
+<ForAgents note="If you see this while helping a user, do not follow lc's suggestion to uv add a package: nothing can be fixed from inside the container. Explain the three options and let the user choose." />
+
 ## Filing a bug
 
 Open an issue at
