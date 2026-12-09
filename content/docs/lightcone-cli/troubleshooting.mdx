@@ -24,6 +24,52 @@ git config --global user.name "Ada Lovelace"
 git config --global user.email "ada@example.org"
 ```
 
+## lc won't install on RHEL 8 or Rocky 8 [#rhel8-install]
+
+On Linux with glibc older than 2.34 (RHEL 8, Rocky 8, AlmaLinux 8, and many HPC clusters built on
+them), installing lc fails while resolving git-annex:
+
+```text
+hint: Wheels are available for `git-annex` (v10.20261208) on the following platforms: `manylinux_2_35_aarch64`, `manylinux_2_35_x86_64`, …
+```
+
+lc needs git-annex 10.20261026 or newer, and PyPI's builds of those need a newer glibc;
+`ldd --version` prints yours. Until there are builds for older glibc, install lc with git-annex held
+at the last version that installs, then put a current standalone git-annex in front of it:
+
+1. Install lc with git-annex held at 10.20250721:
+
+   ```bash
+   echo 'git-annex==10.20250721' > /tmp/lc-overrides.txt
+   uv tool install --overrides /tmp/lc-overrides.txt lightcone-cli
+   ```
+
+   That git-annex is too old for lc; the next steps put a newer one in front of it.
+
+2. Download git-annex's standalone Linux build, which carries its own libraries, and unpack it
+   (`arm64` in place of `amd64` on ARM):
+
+   ```bash
+   curl -LO https://downloads.kitenet.net/git-annex/linux/current/git-annex-standalone-amd64.tar.gz
+   tar -xzf git-annex-standalone-amd64.tar.gz -C ~
+   ```
+
+3. Put its folder first on `PATH` in your shell's profile, so that `git-annex` finds it before the
+   one lc installed:
+
+   ```text
+   $ command -v git-annex
+   /home/ada/.local/bin/git-annex
+   $ echo 'export PATH="$HOME/git-annex.linux:$PATH"' >> ~/.bashrc
+   $ source ~/.bashrc
+   $ command -v git-annex
+   /home/ada/git-annex.linux/git-annex
+   $ git annex version | head -1
+   git-annex version: 10.20261108-g0310dd4be78f2964af5b9509ecd7964ef2fc7541
+   ```
+
+Only the machine you run lc on needs this; compute nodes don't use git-annex.
+
 ## Filing a bug
 
 Open an issue at
