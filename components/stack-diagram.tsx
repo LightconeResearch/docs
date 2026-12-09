@@ -1,7 +1,7 @@
 import Link from 'fumadocs-core/link';
 import { Card, Cards } from 'fumadocs-ui/components/card';
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
-import { Bot, FolderTree } from 'lucide-react';
+import { Bot, FolderTree, PanelsTopLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import './stack-diagram.css';
 
@@ -10,9 +10,9 @@ const astraYaml = `decisions:
     rationale: sets the error budget
     options:
       gaussian: {insights: [gaussian_noise]}
-      heavy_tailed: {excluded: true}
+      heavy_tailed: {excluded: no outliers in the data}
 outputs:
-  - id: fit_results
+  fit_results:
     decisions: [noise_model]
     recipe:
       command: python src/fit.py {decisions.noise_model}`;
@@ -47,7 +47,7 @@ export function StackDiagram() {
   return (
     <figure
       className="not-prose my-8 @container"
-      aria-label="The agent drives the Lightcone CLI, which reads the project, runs recipes on compute, and records results back in the project. Lightcone Lab reads the project to show it."
+      aria-label="The agent drives the Lightcone CLI, which reads the project, runs recipes on compute, and records results back in the project. The Lightcone studio reads the project to show it."
     >
       <div className="sd-flow">
         <div className="min-w-0 [grid-area:agent]">
@@ -81,8 +81,8 @@ export function StackDiagram() {
                   </>
                 }
               >
-                git holds the code and the specification. git-annex holds the data and results, each
-                output with a content-addressed run record.
+                git holds the code, the specification, the figures, metrics, tables and reports, and each
+                result&apos;s record of how it was made. git-annex holds the data, read and produced.
               </Tool>
               <Tool
                 title="Reusable environment"
@@ -115,7 +115,7 @@ export function StackDiagram() {
               </span>
               <p>
                 <strong className="block text-fd-foreground">From a laptop to a cluster</strong>
-                Run recipes on your laptop or on a Dask, Kubernetes or Slurm cluster, with the same run record.
+                Run recipes on a Dask cluster, on your laptop or as Slurm jobs, with the same record of each result.
               </p>
             </div>
           </Card>
@@ -158,7 +158,7 @@ export function StackDiagram() {
             <Card title={<code>src/</code>}>Your code, in git. A recipe names the command that runs it.</Card>
             <Card title={<code>data/</code>}>Input data, carried by git-annex.</Card>
             <Card title={<code>results/</code>}>
-              Your results, each with a manifest and run record.
+              Your results. ASTRA&apos;s record of each is in <code>.astra/records/</code>.
             </Card>
           </Cards>
         </div>
@@ -170,10 +170,10 @@ export function StackDiagram() {
 
         <div className="min-w-0 [grid-area:lab]">
           <Card
-            title={<Title logo={<img src="/logos/jupyter.svg" alt="" className="h-6 w-auto dark:brightness-150" />} name="Lightcone Lab" href="/lightcone-lab" />}
+            title={<Title logo={<PanelsTopLeft aria-hidden className="size-5" />} name="Lightcone studio" href="/studio" />}
           >
-            A JupyterLab workbench that shows the project: its results, decisions and cited papers, and
-            the run behind each result. Start Claude Code or Codex from the project&apos;s Home.
+            A view of the project in the browser: its decisions beside the results they shape, and how
+            each result was made. Your agent opens it to show you what it is discussing.
           </Card>
         </div>
       </div>

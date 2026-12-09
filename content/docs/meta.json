@@ -1,5 +1,5 @@
 {
   "title": "Lightcone Research Stack",
   "description": "Rigorous and reproducible research with AI agents.",
-  "pages": ["(stack)", "lightcone-cli", "agent-skills", "lightcone-lab", "mystra"]
+  "pages": ["(stack)", "lightcone-cli", "agent-skills", "studio", "mystra"]
 }

@@ -74,8 +74,6 @@ my-analysis/
 ├── .venv/              # built from the lock; local, never committed
 ├── data/               # input data, stored by git-annex
 ├── results/            # outputs, written only by lc
-├── universes/
-│   └── baseline.yaml   # the decision values to run with
 ├── index.md            # the report, in MyST
 ├── myst.yml            # the report's configuration
 ├── .git/               # a git repository, with git-annex set up
@@ -108,9 +106,12 @@ Your agent uses these commands, and so can you, for example to check where an an
 | -------------------------------------------------- | ---------------------------------------------------------------------- |
 | [`lc init`](/lightcone-cli/commands/init)               | Set up a project, or restore a clone's local state                     |
 | [`lc compute`](/lightcone-cli/commands/compute)         | Start, inspect and stop clusters                                       |
-| [`lc materialize`](/lightcone-cli/commands/materialize) | Make the outputs on a cluster, and commit each one as it lands         |
-| [`lc status`](/lightcone-cli/commands/status)           | Show which outputs are current, and the commit each was made at       |
+| [`lc materialize`](/lightcone-cli/commands/materialize) | Make the results on a cluster, and commit each one with its record     |
+| [`lc status`](/lightcone-cli/commands/status)           | Show where each result stands, and the commit each was made at         |
+| [`lc fetch`](/lightcone-cli/commands/fetch)             | Bring the bytes of results and inputs this clone lacks                 |
 | [`lc run`](/lightcone-cli/commands/run)                 | Run one command on a cluster, in the project environment and sandbox  |
 | [`lc build`](/lightcone-cli/commands/build)             | Build a containerized project's image, and commit it                  |
+| [`lc register`](/lightcone-cli/commands/register)       | Pin a file from outside the project, with where to read it             |
+| [`lc publish`](/lightcone-cli/commands/publish)         | Put the project on GitHub, and its results in a store                  |
 
 [Core concepts](/lightcone-cli/concepts) explains the model behind them.

@@ -231,8 +231,6 @@ def main(s):
     s.lines.append(f"     {DIM}✓ astra validate: schema and semantics pass{R}")
     s.lines.append("")
     s.wait(0.6)
-    s.tool("Write", "universes/with_systematics.yaml", ["Wrote 4 lines to universes/with_systematics.yaml"])
-    s.wait(0.4)
     s.say("The plan is in `astra.yaml`: 1 input, 2 outputs, and 1 decision with two universes, "
           "`baseline` and `with_systematics`. Nothing has run yet. Shall I implement it and "
           "produce the results?")
@@ -251,12 +249,12 @@ def main(s):
     s.tool("Bash", "lc compute launch --wait", ["local"])
     s.busy("Materializing", 0.6)
     made = [
-        f"{GREEN}✓{TEXT} made with_systematics/best_fit",
-        f"{GREEN}✓{TEXT} made baseline/best_fit",
-        f"{GREEN}✓{TEXT} made with_systematics/hubble_diagram",
-        f"{GREEN}✓{TEXT} made baseline/hubble_diagram",
+        f"{GREEN}✓{TEXT} made best_fit#baseline",
+        f"{GREEN}✓{TEXT} made best_fit#with_systematics",
+        f"{GREEN}✓{TEXT} made hubble_diagram#baseline",
+        f"{GREEN}✓{TEXT} made hubble_diagram#with_systematics",
         "",
-        f"{GREEN}✓{TEXT} Made 4 output(s) in ~/sn-cosmology",
+        f"{GREEN}✓{TEXT} Made 4 result(s) in ~/sn-cosmology",
     ]
     s.lines.append(f"{GREEN}●{R} {B}{TEXT}Bash{R}{TEXT}(lc materialize local){R}")
     for i, row in enumerate(made):
@@ -265,16 +263,16 @@ def main(s):
     s.lines.append("")
     s.busy("Checking provenance", 0.7)
     s.tool("Bash", "lc status", [
-        f"{DIM}·{TEXT} current  baseline/best_fit                7b192d9",
-        f"{DIM}·{TEXT} current  with_systematics/best_fit        7b192d9",
-        f"{DIM}·{TEXT} current  baseline/hubble_diagram          7b192d9",
-        f"{DIM}·{TEXT} current  with_systematics/hubble_diagram  7b192d9",
+        f"{DIM}·{TEXT} ok      best_fit#baseline                7b192d9",
+        f"{DIM}·{TEXT} ok      best_fit#with_systematics        7b192d9",
+        f"{DIM}·{TEXT} ok      hubble_diagram#baseline          7b192d9",
+        f"{DIM}·{TEXT} ok      hubble_diagram#with_systematics  7b192d9",
     ])
     s.busy("Checking provenance", 0.8)
     s.say("**ΩΛ = 0.722 ± 0.013** with statistical errors only, and **0.714 ± 0.030** with "
           "systematics: the value barely moves, the uncertainty more than doubles. Each result "
-          "is committed at `7b192d9` beside a manifest of its recipe, decisions, environment "
-          "and input hashes.")
+          "is committed with ASTRA's record of how it was made: the commit `7b192d9`, the "
+          "environment and the hash of each input.")
     s.lines.append(f"{DIM}✻ Worked for 2m 41s{R}")
     s.lines.append("")
     s.mode = "idle"

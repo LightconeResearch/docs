@@ -38,7 +38,7 @@ Show
 Type "uv add numpy matplotlib"
 Sleep 400ms
 Enter
-Wait+Screen@120s /\+ six/
+Wait+Screen@120s /\+ tzdata/
 Sleep 1.5s
 Type 'git add -A && git commit -qm "Line-fit analysis"'
 Sleep 400ms
@@ -54,12 +54,12 @@ Sleep 300ms
 Type "lc materialize local"
 Sleep 400ms
 Enter
-Wait+Screen@180s /Made 2 output/
+Wait+Screen@180s /Made 2 result/
 Sleep 1.5s
 Type "lc status"
 Sleep 400ms
 Enter
-Wait+Screen@30s /2 current/
+Wait+Screen@30s /2 ok/
 Sleep 3s
 Type "lc compute down local"
 Sleep 400ms

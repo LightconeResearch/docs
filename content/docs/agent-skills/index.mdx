@@ -56,12 +56,13 @@ before filing it. It files issues with the [GitHub CLI](https://cli.github.com/)
 
 ## Pinned tool versions
 
-The skills drive two command-line tools, each pinned to the version they are written against:
+The skills drive three tools, each pinned to the version they are written against:
 
-| Tool                                | Pin        | How it is used                                                                                             |
-| ----------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| `astra-tools` (the `astra` command) | `0.2.18`   | Run as `uvx astra-tools@0.2.18`, which fetches it on first use. Never a bare `astra` found on your `PATH`. |
-| `lightcone-cli` (the `lc` command)  | `0.5.0rc5` | Installed once, by you. The pin is the minimum the `lightcone` plugin accepts; newer versions are fine.    |
+| Tool                                                           | Pin     | How it is used                                                                                                 |
+| -------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `astra-tools` (the `astra` command)                            | `0.3.0` | Run as `uvx astra-tools@0.3.0`, which fetches it on first use. Never a bare `astra` found on your `PATH`.      |
+| `lightcone-cli` (the `lc` command)                             | `0.6.0` | Installed once, by you. The pin is the minimum the `lightcone` plugin accepts; newer versions are fine.        |
+| `@lightcone-research/studio` (the [Lightcone studio](/studio)) | `0.1.0` | Run as `npx -y @lightcone-research/studio@0.1.0`, which fetches it on first use. Needs Node.js 20.19 or newer. |
 
 Each plugin update can move these pins. When the `lc` pin moves past the version you have, the
 plugin notices at the start of the next session and your agent offers the install command.
