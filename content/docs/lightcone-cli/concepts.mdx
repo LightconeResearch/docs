@@ -218,7 +218,9 @@ commits. `--public` makes the repository readable by anyone, permanently, and ne
 
 The store doesn't take inputs. An annexed input has to be readable where it comes from, registered
 with [`lc register`](/lightcone-cli/commands/register), and `lc publish` refuses to publish one that
-has no such address. An input git stores travels with the commits.
+has no such address. An input git stores travels with the commits: a small file made by hand, with
+no other home, can stay in git if a line of `data/.gitattributes` names it before you first add it,
+such as `bands.csv annex.largefiles=nothing`.
 
 ## Where to next
 
