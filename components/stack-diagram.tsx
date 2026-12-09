@@ -1,7 +1,7 @@
 import Link from 'fumadocs-core/link';
 import { Card, Cards } from 'fumadocs-ui/components/card';
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc';
-import { Bot, FolderTree } from 'lucide-react';
+import { Bot, FolderTree, PanelsTopLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import './stack-diagram.css';
 
@@ -47,7 +47,7 @@ export function StackDiagram() {
   return (
     <figure
       className="not-prose my-8 @container"
-      aria-label="The agent drives the Lightcone CLI, which reads the project, runs recipes on compute, and records results back in the project. Lightcone Lab reads the project to show it."
+      aria-label="The agent drives the Lightcone CLI, which reads the project, runs recipes on compute, and records results back in the project. The Lightcone studio reads the project to show it."
     >
       <div className="sd-flow">
         <div className="min-w-0 [grid-area:agent]">
@@ -170,10 +170,10 @@ export function StackDiagram() {
 
         <div className="min-w-0 [grid-area:lab]">
           <Card
-            title={<Title logo={<img src="/logos/jupyter.svg" alt="" className="h-6 w-auto dark:brightness-150" />} name="Lightcone Lab" href="/lightcone-lab" />}
+            title={<Title logo={<PanelsTopLeft aria-hidden className="size-5" />} name="Lightcone studio" href="/studio" />}
           >
-            A JupyterLab workbench that shows the project: its results, decisions and cited papers, and
-            the run behind each result. Start Claude Code or Codex from the project&apos;s Home.
+            A view of the project in the browser: its decisions beside the results they shape, and how
+            each result was made. Your agent opens it to show you what it is discussing.
           </Card>
         </div>
       </div>
