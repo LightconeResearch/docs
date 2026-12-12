@@ -9,7 +9,7 @@ everything else — which cell, how many digits — is expressed as **role optio
 curly braces like MyST inline attributes:
 
 ```markdown
-{astra:value col=DV_over_rd where="tracer=lrg3_elg1" pm=true}`outputs.bao_distance_table`   → 19.88 ± 0.17
+{astra:value col=DV_over_rd where="tracer=lrg3_elg1" err=DV_over_rd_std}`outputs.bao_distance_table`   → 19.88 ± 0.17
 {astra:value col=alpha1 where="tracer=elg1 recon=Pre" sig=3}`outputs.bao_alpha_values`      → 0.0696
 {astra:value}`outputs.chi2_reduced`                                                          → 1.5
 {astra:value}`decisions.algorithm`                                                           → MultiGrid
@@ -27,8 +27,7 @@ available.
 |---|---|
 | `col=<column>` | The column to read (required for table outputs). |
 | `where="<key>=<val> …"` | Row filters — space- or comma-separated `key=value` pairs; every pair must match, case-insensitively. |
-| `pm=true` | Also render the uncertainty: `<col>_std` for tables, the metric's own uncertainty for metrics. |
-| `err=<column>` | Explicit uncertainty column (instead of the `<col>_std` convention). |
+| `err=<column>` | Table outputs: the uncertainty column to append as `± <value>`. A column that doesn't exist is a build error. Metric outputs need no option: their own uncertainty is appended automatically. |
 | `sig=<N>` | Significant figures for the value (default 4; uncertainties render with 2). |
 
 Option values without spaces can be unquoted (`col=alpha`); quote anything with spaces
@@ -47,7 +46,7 @@ and renders the selected cell:
 
 ```markdown
 The LRG3 bin gives $D_V/r_d =$
-{astra:value col=DV_over_rd where="tracer=lrg3" pm=true}`outputs.bao_distance_table`.
+{astra:value col=DV_over_rd where="tracer=lrg3" err=DV_over_rd_std}`outputs.bao_distance_table`.
 ```
 
 The filter must select **exactly the row you mean** — if no row matches, the role renders an inline
@@ -56,12 +55,12 @@ error naming the filter, so a stale filter is visible in the preview rather than
 ## Metric outputs
 
 A metric output — a JSON scalar, a `[value, uncertainty]` pair, or a `{value, uncertainty, unit}`
-object — interpolates its value directly, no options needed. Add `pm=true` to append the metric's
-uncertainty when it carries one:
+object — interpolates its value directly, no options needed. When the metric carries an
+uncertainty, it is appended automatically as `± <uncertainty>`:
 
 ```markdown
 The combined fit gives $\chi^2_\nu =$ {astra:value}`outputs.chi2_reduced`,
-with $\alpha =$ {astra:value pm=true}`outputs.alpha_best`.
+with $\alpha =$ {astra:value}`outputs.alpha_best`.
 ```
 
 ## Decisions
