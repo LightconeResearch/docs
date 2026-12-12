@@ -30,6 +30,12 @@ available.
 | `err=<column>` | Table outputs: the uncertainty column to append as `± <value>`. A column that doesn't exist is reported as an error and renders an inline error token. Metric outputs need no option: their own uncertainty is appended automatically. |
 | `sig=<N>` | Significant figures for the value (default 4; uncertainties render with 2). |
 
+<Callout title="Before MySTRA 0.1.0">
+MySTRA 0.1.0 removed the `pm=true` option. On 0.0.x releases, a metric's uncertainty appears only
+with `pm=true`, `pm=true` on a table reads the `<col>_std` column, and an `err=` column that doesn't
+exist is skipped without an error.
+</Callout>
+
 Option values without spaces can be unquoted (`col=alpha`); quote anything with spaces
 (`where="tracer=lrg3 recon=Post"`).
 
