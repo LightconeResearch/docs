@@ -2,10 +2,24 @@ import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { Banner } from 'fumadocs-ui/components/banner';
 import { RootProvider } from 'fumadocs-ui/provider/next';
+import { appName, siteUrl } from '@/lib/shared';
 import './global.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: appName,
+    template: `%s · ${appName}`,
+  },
+  description: 'Rigorous and reproducible research with AI agents.',
   icons: { icon: { url: '/img/logo-mark-gold.svg', type: 'image/svg+xml' } },
+  openGraph: {
+    siteName: appName,
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
 };
 
 export default function Layout({ children }: LayoutProps<'/'>) {
