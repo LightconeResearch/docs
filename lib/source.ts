@@ -3,9 +3,23 @@ import { llms, loader, type LoaderPlugin } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { appName, docsContentRoute, docsRoute, getPageMarkdownUrl } from './shared';
 import { defineDocs } from 'fumadocs-mdx/macro';
+import { applyMdxPreset } from 'fumadocs-mdx/config';
+import { remarkStructureDefaultOptions } from 'fumadocs-core/mdx-plugins';
+
+// `<ForAgents note="…" />` is for agents only: the site renders nothing for it and the page's Markdown keeps it,
+// but search would index it as written, note included. Leave it out of the search records.
+const isForAgents = (node: { type: string; name?: string | null }) =>
+  (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name === 'ForAgents';
 
 const docs = defineDocs({
   dir: 'content/docs',
+  docs: {
+    mdxOptions: applyMdxPreset({
+      remarkStructureOptions: {
+        types: (node) => remarkStructureDefaultOptions.types.includes(node.type) && !isForAgents(node),
+      },
+    }),
+  },
 });
 
 const stackSectionDir = '(stack)';

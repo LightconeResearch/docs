@@ -5,8 +5,13 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import { appName, siteUrl } from '@/lib/shared';
 import './global.css';
 
+// Relative metadata URLs, such as social card images, resolve against this deployment: a Vercel preview
+// advertises the images it renders itself, so it can be used to check the cards it would ship.
+const deploymentUrl =
+  process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : siteUrl;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(deploymentUrl),
   title: {
     default: appName,
     template: `%s · ${appName}`,

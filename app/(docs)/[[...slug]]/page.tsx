@@ -11,7 +11,7 @@ import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import { appName, getPageImageUrl, getPageMarkdownUrl, gitConfig } from '@/lib/shared';
+import { appName, getPageImageUrl, getPageMarkdownUrl, gitConfig, siteUrl } from '@/lib/shared';
 
 export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const params = await props.params;
@@ -62,7 +62,8 @@ export async function generateMetadata(props: PageProps<'/[[...slug]]'>): Promis
     openGraph: {
       title: fullTitle,
       description,
-      url: page.url,
+      // The page's canonical address stays on the production site, even from a preview.
+      url: new URL(page.url, siteUrl).href,
       siteName: appName,
       type: 'website',
       images: [
