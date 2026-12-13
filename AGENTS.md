@@ -21,6 +21,7 @@ The site renders nothing for it (`components/mdx.tsx`). The page's Markdown keep
 written, and agents get that Markdown through the links in `/llms.txt`, at `/<page>.md`, at the
 page's own URL when they ask for Markdown (`proxy.ts`), and in `/llms-full.txt`.
 
-Write the note in the prop, not as children: site search indexes an element's children but not its
-props. Both behaviours are Fumadocs defaults, so check them after upgrading Fumadocs: the Markdown
-keeps a component that doesn't call `asMarkdown()` as written, and search skips its props.
+Site search would index the element as written, note included, so `lib/source.ts` leaves `ForAgents`
+out of the search records. Write the note in the prop, not as children: search still indexes the
+paragraphs inside an element. Check both after upgrading Fumadocs: the Markdown keeps a component
+that doesn't call `asMarkdown()` as written, and the search records of a page with a note leave it out.
