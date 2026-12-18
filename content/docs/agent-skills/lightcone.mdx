@@ -148,9 +148,9 @@ stands, and asks what is next. It doesn't interview you again: `astra.yaml` and 
 
 A project made with `lc` 0.5 or older, whose `astra.yaml` has `version:` rather than
 `spec_version:`, is written in ASTRA 0.0.x, which `lc` 0.6 doesn't read. The agent upgrades it to
-ASTRA 0.1 before anything else, once you agree, with the plugin's `upgrade` skill: the upgrade
-rewrites `astra.yaml` and keeps each result it can verify; any other is made again only with your
-yes.
+ASTRA 0.1 before anything else, once you agree, with the plugin's `migrate-project` skill: the
+upgrade rewrites `astra.yaml` and keeps each result it can verify; any other is made again only
+with your yes.
 
 ## Getting compute
 
