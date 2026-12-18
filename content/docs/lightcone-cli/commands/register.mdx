@@ -60,8 +60,8 @@ and checks its bytes against the pin. A run downloads no registered file:
 [`lc fetch`](/lightcone-cli/commands/fetch) brings one from its URL or from the producer's annex, and
 reports a mounted one as available in place.
 
-The project's store never takes a registered file, even where this clone holds a copy, so readers
-of a published project get it from where it was registered. [`lc publish`](/lightcone-cli/commands/publish)
+The project's store never takes a registered file, so readers of a published project get it from
+where it was registered. [`lc publish`](/lightcone-cli/commands/publish)
 warns about a registered file that no SSH or HTTPS address reaches. An archive registered without
 `--ssh` has no address outside this machine: registering the file again with `--ssh` gives it one.
 

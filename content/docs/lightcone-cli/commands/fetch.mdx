@@ -23,9 +23,7 @@ With no targets, every result the working tree makes. A target narrows the fetch
 - `previous.fit`: a result read from that analysis at its commit, or `previous.fit#baseline` for one
   universe.
 
-That analysis can be the project's own at another commit, or one of another repository. A file of
-another repository is fetched into `lc`'s clone of that repository, under `.lightcone/clones/`,
-with its commit first. Only these: what a result reads isn't fetched with it. A target that matches nothing is an error
+That analysis can be the project's own at another commit, or one of another repository. Only these: what a result reads isn't fetched with it. A target that matches nothing is an error
 listing the results and inputs that exist.
 
 ## What it fetches
