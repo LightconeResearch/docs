@@ -109,7 +109,6 @@ export function StackDiagram() {
           <Card title={<Title name="Compute" href="/lightcone-cli/configuring-compute" />}>
             <div className="flex flex-col gap-3">
               <span className="flex items-center gap-2">
-                <img src="/logos/kubernetes.svg" alt="Kubernetes" className="size-6" />
                 <img src="/logos/dask.svg" alt="Dask" className="size-6" />
                 <img src="/logos/slurm.png" alt="Slurm" className="h-4 w-auto" />
               </span>

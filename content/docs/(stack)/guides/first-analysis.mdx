@@ -60,7 +60,7 @@ outputs:
   best_fit:
     type: metric
     format: json
-    description: Best-fit Omega_Lambda with its uncertainty, chi-squared and degrees of freedom.
+    description: Best-fit Omega_Lambda with its uncertainty.
     inputs: [union21]
     recipe:
       command: python src/fit.py --data {inputs.union21} --out {output}

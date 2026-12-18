@@ -89,8 +89,7 @@ universes:
       fit_method: robust_linear
 ```
 
-`fit_params` has two results, `fit_params#baseline` and `fit_params#robust`. An option can also list
-the [prior insights](#prior-insights) that back it.
+An option can also list the [prior insights](#prior-insights) that back it.
 
 ### Prior insights
 
@@ -127,10 +126,8 @@ cite the analysis's own outputs as their evidence, such as a figure or a table o
 
 - **[Agent Skills](/agent-skills)**: the `astra` skill teaches your agent the format, so it writes and
   revises `astra.yaml` with you. A hook validates the file each time the agent saves it.
-- **[Lightcone CLI](/lightcone-cli)**: `lc` executes the recipes. Each result lands at
-  `results/<universe>/<output>.<format>`, or `results/<output>.<format>` for an output that uses no
-  decision, directly or through what it reads, and `lc` commits it with ASTRA's record of how it was made, at the same path under
-  `.astra/records/`, with `.json` added.
+- **[Lightcone CLI](/lightcone-cli)**: `lc` executes the recipes. Each result lands in `results/`, and
+  `lc` commits it with ASTRA's record of how it was made, in `.astra/records/`.
 - **[MySTRA](/mystra)**: the report refers to outputs, decisions and values by their path in
   `astra.yaml`, rather than copying them.
 - **[Lightcone studio](/studio)**: the studio shows the decisions beside the results they shape, in
@@ -169,8 +166,7 @@ astra validate astra.yaml --verify-evidence
 
 Without `--pdf`, `paper add` downloads only arXiv DOIs (`10.48550/arXiv.<id>`), from arXiv. For any
 other DOI, as for Bovy (2015) above, download the PDF yourself and register it with `--pdf`. Evidence
-that cites the analysis's own outputs has no paper to check, so `--verify-evidence` skips it;
-`astra status` gives it the status of the result it cites.
+that cites the analysis's own outputs is skipped.
 
 The agent plugin runs `astra` with its own pinned version, so you only need to install it to check
 things yourself.
