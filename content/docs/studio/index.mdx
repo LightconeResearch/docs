@@ -1,0 +1,53 @@
+---
+title: Overview
+description: The Lightcone studio shows an ASTRA analysis in the browser, with its decisions beside the results they shape.
+icon: CircleQuestionMark
+---
+
+The Lightcone studio shows an [ASTRA](/astra) analysis in the browser: the decisions it makes, each
+with its rationale and options, beside the results they shape, and how each result was made. The
+[Lightcone CLI](/lightcone-cli) runs the analysis and records how each result was made; the studio
+shows what it recorded. It only reads: it runs nothing and changes no file.
+
+![The Lightcone studio's Overview for the supernova analysis of Your first analysis, with both universes selected: the covariance decision with the option each universe chose, beside the Hubble diagram and the best-fit metric, whose table gives Omega_Lambda in each universe.](<../(stack)/studio.png>)
+
+## Open it
+
+Your agent opens the studio for you, with the `lightcone` plugin of the [Agent Skills](/agent-skills):
+while you scope an analysis, and whenever it shows you a decision, a result or two universes side by
+side. It gives you a link to what it means to show.
+
+To open it yourself, run it in the project's directory, where `astra.yaml` is:
+
+```bash
+npx @lightcone-research/studio@0.1.0
+```
+
+It needs [Node.js](https://nodejs.org/) 20.19 or newer, and the first run downloads about 250 MB. It
+prints its address, `http://localhost:5317/` unless that port is taken, opens it in your browser, and
+serves until you stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>. On a remote machine, forward the port with
+`ssh -L 5317:localhost:5317 <host>` and open the address on your own.
+
+A page shows the analysis as it was when it loaded: reload it after `astra.yaml` changes.
+
+## What it shows
+
+- **Overview**: the decisions beside the results. Open a decision for its rationale, its options and
+  the insights behind them, with their quoted evidence. Select a result to see it at full size, with
+  the decisions that shaped it. Select several universes to compare them: a metric's values in a
+  table, figures and reports side by side, and with **Divergent only**, just the decisions where the
+  universes differ.
+- **Graph**: the decisions, inputs, results and papers of the analysis, and how they connect.
+- **Provenance**: what a result rests on, as a tree, back to its inputs and the decisions behind it.
+- **Inputs**: the input files, and the results that use each.
+- **Bibliography**: each cited paper, with the insights drawn from it and the decisions they inform.
+- **History**: the commits that changed a result's record, with the result as each one made it.
+
+## How it fits the stack
+
+- **[ASTRA](/astra)**: the studio reads the project's `astra.yaml`, and ASTRA's record of each result
+  in `.astra/records/`.
+- **[Lightcone CLI](/lightcone-cli)**: it shows the results `lc` made and committed. It never runs a
+  recipe; you or your agent run `lc`.
+- **[Agent Skills](/agent-skills)**: the `lightcone` plugin opens it to show you what it is
+  discussing.

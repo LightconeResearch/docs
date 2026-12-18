@@ -1,0 +1,7 @@
+{
+  "title": "Lightcone studio",
+  "description": "A view of an ASTRA analysis in the browser",
+  "icon": "PanelsTopLeft",
+  "root": true,
+  "pages": ["index"]
+}

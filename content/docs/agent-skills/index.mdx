@@ -12,18 +12,20 @@ Codex, in the terminal or in their desktop apps.
 
 The `lightcone` plugin works with you on a whole Lightcone project: it scopes the analysis with you,
 runs it with `lc`, diagnoses failures, keeps the report in sync with the results, and publishes. It
-has three skills:
+has four skills:
 
 | Skill       | What it covers                                                                 | Claude Code, Claude app, Codex app | Codex CLI              |
 | ----------- | ------------------------------------------------------------------------------ | ---------------------------------- | ---------------------- |
 | `lightcone` | The project, from the first interview to publication                           | `/lightcone:lightcone`             | `$lightcone:lightcone` |
 | `astra`     | The [ASTRA](/astra) format: writing, validating and restructuring `astra.yaml` | `/lightcone:astra`                 | `$lightcone:astra`     |
 | `feedback`  | Reporting a bug, a feature request or a docs problem to the Lightcone team     | `/lightcone:feedback`              | `$lightcone:feedback`  |
+| `upgrade`   | Upgrading a project made with `lc` 0.5 or older to ASTRA 0.1                   | `/lightcone:upgrade`               | `$lightcone:upgrade`   |
 
 You rarely need to call them. Agents load a skill on their own when the task matches it: the
 `lightcone` skill when you start, resume, run, debug or publish an analysis, or ask to run or fix one
 in a directory that holds an `astra.yaml`; the `astra` skill when the agent reads or writes an ASTRA
-file; the `feedback` skill when you ask it to [report a problem](#report-a-problem). The
+file; the `feedback` skill when you ask it to [report a problem](#report-a-problem); the `upgrade`
+skill in a project made before ASTRA 0.1. The
 [Quick Start](/agent-skills/getting-started) installs the plugin.
 
 ## How the skills behave
@@ -56,12 +58,13 @@ before filing it. It files issues with the [GitHub CLI](https://cli.github.com/)
 
 ## Pinned tool versions
 
-The skills drive two command-line tools, each pinned to the version they are written against:
+The skills drive three tools, each pinned to the version they are written against:
 
-| Tool                                | Pin        | How it is used                                                                                             |
-| ----------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| `astra-tools` (the `astra` command) | `0.2.18`   | Run as `uvx astra-tools@0.2.18`, which fetches it on first use. Never a bare `astra` found on your `PATH`. |
-| `lightcone-cli` (the `lc` command)  | `0.5.0rc5` | Installed once, by you. The pin is the minimum the `lightcone` plugin accepts; newer versions are fine.    |
+| Tool                                                           | Pin     | How it is used                                                                                                 |
+| -------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `astra-tools` (the `astra` command)                            | `0.3.0` | Run as `uvx astra-tools@0.3.0`, which fetches it on first use. Never a bare `astra` found on your `PATH`.      |
+| `lightcone-cli` (the `lc` command)                             | `0.6.0` | Installed once, by you. The pin is the minimum the `lightcone` plugin accepts; newer versions are fine.        |
+| `@lightcone-research/studio` (the [Lightcone studio](/studio)) | `0.1.0` | Run as `npx -y @lightcone-research/studio@0.1.0`, which fetches it on first use. Needs Node.js 20.19 or newer. |
 
 Each plugin update can move these pins. When the `lc` pin moves past the version you have, the
 plugin notices at the start of the next session and your agent offers the install command.

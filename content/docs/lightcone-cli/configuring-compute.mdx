@@ -12,7 +12,7 @@ system or on a Slurm cluster. Available compute providers that your agents may r
 ## How the compute.yaml file works [#how-it-works]
 
 By default, the compute providers are configured in `~/.lightcone/compute.yaml`, but that location may be
-overidden by setting the environment variable `LC_COMPUTE_CONFIG=/path/to/compute.yaml`.
+overridden by setting the environment variable `LC_COMPUTE_CONFIG=/path/to/compute.yaml`.
 
 This file lists **offers**: the allocations you can request. Each offer names its `provider`,
 which says where the compute comes from: `local` (this machine) or `slurm` (the Slurm cluster your

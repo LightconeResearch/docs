@@ -14,10 +14,10 @@ const layers = [
     color: 'var(--lc-color-slate-blue)',
   },
   {
-    name: 'Lightcone Lab',
+    name: 'Lightcone studio',
     role: 'Explore',
-    text: "A JupyterLab workbench that shows the project's outputs and how each one was made.",
-    href: '/lightcone-lab',
+    text: 'Shows the analysis in the browser: its decisions beside its outputs, and how each one was made.',
+    href: '/studio',
     color: 'var(--lc-color-vert-de-gris)',
   },
   {

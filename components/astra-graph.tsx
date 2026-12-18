@@ -49,7 +49,7 @@ export function AstraGraph() {
   return (
     <figure
       className="not-prose my-6"
-      aria-label="A slice of an ASTRA record. Two inputs feed an orbit fit, which feeds particle-spray toy streams, which feed Figure 2. The Milky Way potential decision parameterizes the orbit fit, and a prior insight from Bovy 2015 backs one of its options. The progenitor mass decision parameterizes the toy streams. Figure 2 is the evidence for a finding that GD-1 is clumpier than smooth-potential models predict."
+      aria-label="A slice of an ASTRA analysis. Two inputs feed an orbit fit, which feeds particle-spray toy streams, which feed Figure 2. The Milky Way potential decision parameterizes the orbit fit, and a prior insight from Bovy 2015 backs one of its options. The progenitor mass decision parameterizes the toy streams. Figure 2 is the evidence for a finding that GD-1 is clumpier than smooth-potential models predict."
     >
       <div className="ag-scroll">
         <div className="ag-sizer">
@@ -124,7 +124,7 @@ export function AstraGraph() {
             <Node kind="output" type="Output · figure" x={714} y={0} h={196}>
               <img className="ag-figure" src="/images/astra/gd1-figure2.jpg" alt="" />
               <p className="ag-title">Figure 2: data vs toy streams</p>
-              <Recipe lines={['python plot_density.py', '--models', '{outputs.toy_streams}']} />
+              <Recipe lines={['python plot_density.py', '--models', '{inputs.toy_streams}']} />
             </Node>
             <Node kind="finding" type="Finding" x={714} y={256} h={140}>
               <p className="ag-title">GD-1 is clumpier than smooth-potential models predict</p>

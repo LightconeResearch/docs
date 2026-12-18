@@ -1,6 +1,6 @@
 /* Only the diagram's topology is custom. Cards, code, colors and typography
    come from Fumadocs. Keep compute and the project connected to the CLI,
-   and Lab below the project it reads. */
+   and the studio below the project it reads. */
 .sd-flow {
   display: grid;
   grid-template-columns: minmax(0, 2fr) 96px minmax(0, 1fr);

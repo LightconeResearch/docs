@@ -20,12 +20,11 @@ file while guaranteeing their provenance and reproducibility.
   artifact traces back to the code, data and decisions that made it.
 - **Runs the analysis.** `lc materialize` turns `astra.yaml` into a graph of tasks and runs each
   recipe in a sandbox, in parallel where it can, skipping outputs that are already up to date.
-- **Versions and shares the data.** [git-annex](https://git-annex.branchable.com/) carries data and
-  results alongside the code, so collaborators clone the project and fetch files with
-  `git annex get` when they need them.
-- **Certifies how each result was made.** Each output is committed with a manifest of its recipe,
-  inputs and environment, and a run record that can replay it. Declare a license, and the CLI also
-  maintains an [RO-Crate](https://www.researchobject.org/ro-crate/) ready to archive or deposit.
+- **Versions and shares the data.** [git-annex](https://git-annex.branchable.com/) carries data
+  alongside the code, while figures, metrics, tables and reports are committed to git itself. `lc publish` puts the project on GitHub and its results in a store,
+  so collaborators clone the project and fetch files with `lc fetch` when they need them.
+- **Certifies how each result was made.** Each result is committed with ASTRA's record of the
+  commit, inputs and environment it was made from, and a run record that can replay it.
 - **Gives your agent compute.** `lc compute launch` starts a [Dask](https://www.dask.org/) cluster,
   and `lc run` and `lc materialize` send it work. The commands are the same on a laptop and on a
   supercomputer.

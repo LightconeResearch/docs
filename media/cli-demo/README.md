@@ -6,8 +6,7 @@ line-fit analysis and show its committed results.
 
 Unlike the [agent demo](../agent-demo), it is a live recording: every command really runs, in
 `/tmp/lightcone-demo`, which each tape empties first. Between `lc init` and the first run, the
-tape copies `project/` (the specification, scripts, data and universe) into the new project and
-adds a license, off camera. There is one tape per site theme:
+tape copies `project/` (the specification, scripts and data) into the new project, off camera. There is one tape per site theme:
 
 - `cli.tape`: the dark theme, saved as `public/videos/cli-demo/cli.{mp4,webm}`.
 - `cli-light.tape`: the light theme, saved as `public/videos/cli-demo/cli-light.{mp4,webm}`.
@@ -26,5 +25,5 @@ vhs cli-light.tape
 ```
 
 Each takes about three minutes. The tapes wait for the commands' output (`Project converged`,
-`+ six`, `is ready`, `Made 2 output`, `2 current`), so update the `Wait+Screen` lines if a command's
+`+ tzdata`, `is ready`, `Made 2 result`, `2 ok`), so update the `Wait+Screen` lines if a command's
 output changes.
