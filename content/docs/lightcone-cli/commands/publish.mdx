@@ -49,9 +49,6 @@ the environment, or `gh auth login`. Without one, create the repository on GitHu
 and publish again: git pushes with your SSH key or credential helper. The commits must exist first:
 `lc init` commits nothing, so commit the project files before the first publication.
 
-The store is declared in git-annex's branch, so every clone finds it with nothing to configure. A
-collaborator needs only `git clone` and `lc init`, then `lc fetch` reads from the store.
-
 ## What it sends
 
 - **The project's own files, not registered ones.** The store gets every annexed file of the commit:
@@ -78,25 +75,20 @@ clone that holds their bytes runs `lc publish`.
 
 ## A collaborator's clone
 
-Reading from the store needs no confirmation, but sending to it does. A clone that didn't choose the
-store confirms it once, by repeating where the data goes: `lc publish` refuses until then, and names
+Reading from the store needs no confirmation, but sending to it does, with a git-annex that verifies
+remotes. A clone that didn't choose the store confirms it once, by repeating where the data goes: `lc publish` refuses until then, and names
 the `--confirm-data` to run. `lc` shows where the data goes and never confirms it by itself.
-
-## Check mode
-
-`--check` reports what isn't published, sending nothing, and exits 1 if anything isn't: bytes the
-store lacks, commits GitHub lacks, or what blocks a release. It needs no confirmation.
 
 ## Options
 
-| Option                 | Default | Effect                                                                    |
-| ---------------------- | ------- | ------------------------------------------------------------------------- |
-| `--private`            | off     | Create the repository readable only by people you invite.                 |
-| `--public`             | off     | Create it readable by anyone, or make a private one public. Permanent.    |
-| `--data WHERE`         | none    | Where the project's data lives, chosen once: `github-lfs` or a directory. |
-| `--confirm-data WHERE` | none    | Confirm, once for this clone, that `WHERE` is where the data goes.        |
-| `--check`              | off     | Report what is not published, sending nothing; exit 1 if anything is not. |
-| `--json`               | off     | Emit the report as JSON on stdout.                                        |
+| Option                 | Default | Effect                                                                                           |
+| ---------------------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `--private`            | off     | Create the repository readable only by people you invite.                                        |
+| `--public`             | off     | Create it readable by anyone, or make a private one public. Permanent.                           |
+| `--data WHERE`         | none    | Where the project's data lives, chosen once: `github-lfs` or a directory.                        |
+| `--confirm-data WHERE` | none    | Confirm, once for this clone, that `WHERE` is where the data goes.                               |
+| `--check`              | off     | Report what is not published, sending nothing; exit 1 if anything is not. Needs no confirmation. |
+| `--json`               | off     | Emit the report as JSON on stdout.                                                               |
 
 ## The JSON report
 

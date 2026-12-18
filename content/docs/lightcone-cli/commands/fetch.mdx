@@ -23,8 +23,9 @@ With no targets, every result the working tree makes. A target narrows the fetch
 - `previous.fit`: a result read from that analysis at its commit, or `previous.fit#baseline` for one
   universe.
 
-That analysis can be the project's own at another commit, or one of another repository. Only these: what a result reads isn't fetched with it. A target that matches nothing is an error
-listing the results and inputs that exist.
+That analysis can be the project's own at another commit, or one of another repository. Only these:
+what a result reads isn't fetched with it. A target that matches nothing is an error listing the
+results and inputs that exist.
 
 ## What it fetches
 
@@ -42,10 +43,6 @@ listing the results and inputs that exist.
 
 A result that no remote holds any more is `missing` from then on, and `lc materialize` makes it
 again. `lc fetch` exits 1 if something named could not be fetched.
-
-`lc materialize` fetches what its recipes read on its own, and `lc status` needs no bytes at all.
-`lc fetch` is for reading results yourself, and for [`lc run`](/lightcone-cli/commands/run), which
-downloads nothing.
 
 ## Output
 

@@ -19,8 +19,8 @@ must be free, or already pin the same bytes, and no ignore rule may cover it. `S
 
 - **A mounted file** outside the project, for example on a shared filesystem. git-annex imports the folder
   that holds it as an *archive*, without copying the file, and readers on this machine read it
-  where it is. With `--ssh HOST[:/PATH]`, the archive is also advertised at that SSH address, for
-  readers elsewhere.
+  where it is: `lc` checks its bytes against the pin. With `--ssh HOST[:/PATH]`, the archive is also
+  advertised at that SSH address, for readers elsewhere.
 - **A direct HTTPS URL**, with no credentials in it. A new file is downloaded once, to compute its
   key. With `--sha256`, the digest you give is trusted and nothing is downloaded.
 - **An annexed file in a producer's checkout**, for example another project's. The pin is the key that
@@ -28,8 +28,7 @@ must be free, or already pin the same bytes, and no ignore rule may cover it. `S
   `lc` can't tell.
 
 Repeat a registration to add another read address to the same pin. The same goes for an input
-already annexed in the project: register a copy of it, at its path, to give it a read address. A
-source with other bytes than the pin at `PROJECT_PATH` is refused.
+already annexed in the project: register a copy of it, at its path, to give it a read address.
 
 ## Output
 
@@ -52,18 +51,6 @@ data/survey/catalog.csv  mounted file readable  (verification pending)
   routes  login.example.org:/srv/survey
   route_verification  untested
 ```
-
-## Reading and publishing
-
-A recipe, or a probe with [`lc run`](/lightcone-cli/commands/run), reads a mounted file in place,
-and checks its bytes against the pin. A run downloads no registered file:
-[`lc fetch`](/lightcone-cli/commands/fetch) brings one from its URL or from the producer's annex, and
-reports a mounted one as available in place.
-
-The project's store never takes a registered file, so readers of a published project get it from
-where it was registered. [`lc publish`](/lightcone-cli/commands/publish)
-warns about a registered file that no SSH or HTTPS address reaches. An archive registered without
-`--ssh` has no address outside this machine: registering the file again with `--ssh` gives it one.
 
 ## Options
 

@@ -27,7 +27,6 @@ result and whatever it depends on:
 
 - `fit`: the output `fit`'s result in every universe that has it.
 - `fit#robust`: exactly one result, `fit` in the universe `robust`.
-- `summary`: the one result of an output built once.
 
 A target that matches nothing is an error listing what exists: quietly making nothing is the least
 useful thing a build tool can do.
@@ -37,8 +36,7 @@ useful thing a build tool can do.
 A result is made when it is `missing` (it has no record, or its bytes are in neither this clone nor
 any of its remotes) or `stale`: something it is made from changed since its record's commit (its
 command, a decision, the content of what it reads), or it was edited by hand since. Inputs are
-compared by content, so a rebuild that comes out byte-identical stops the cascade there. Editing a
-script the analysis doesn't declare as an input makes nothing stale.
+compared by content, so a rebuild that comes out byte-identical stops the cascade there.
 
 A result that is `behind` (still exactly what the spec asks for, but made under an earlier
 environment) is reported and left alone. `--refresh` remakes the targets whatever their state, or

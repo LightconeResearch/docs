@@ -4,8 +4,7 @@ description: Converge a directory into a Lightcone project, idempotently.
 ---
 
 Converge a directory into a Lightcone project. Idempotent: safe to run at any time, on an empty
-directory, a half-scaffolded one, an existing project, or a fresh clone. In a clone it sets up
-git-annex, which enables the store the project declares for its data, so `lc fetch` works there.
+directory, a half-scaffolded one, an existing project, or a fresh clone.
 
 ## Synopsis
 
@@ -87,10 +86,12 @@ Inside `.git`, convergence sets one configuration key, reported as the `annex-fi
   must run the filter, `git status` and `git diff` included: a project you cannot use until
   git-annex is back, rather than one that silently absorbed your data.
 
-In a clone whose `origin` is on GitHub, it also writes two settings that no clone gets from another,
+In a clone whose `origin` is on GitHub, it also writes settings that no clone gets from another,
 reported as the `publication settings` item: `remote.origin.annex-ignore`, since GitHub holds no
-bytes for git-annex, and `remote.origin.datalad-publish-depends`, so that `datalad push` sends the
-bytes to the project's store before the commits, as `lc publish` does.
+bytes for git-annex, and, for a project with one store, `remote.origin.datalad-publish-depends`, so
+that `datalad push` sends the bytes to the project's store before the commits, as `lc publish` does.
+In any clone, the same item sets `annex-readonly` on each archive
+[registered](/lightcone-cli/commands/register) in the project, which the project only reads.
 
 That is all `lc init` adds to what `git annex init` wrote. How git finds git-annex is
 still ordinary `PATH` resolution, which is why `lc` should be installed with `uv tool install`, as
@@ -116,9 +117,6 @@ lc init                    # in a fresh clone: rebuild .venv + the annex
 ```
 
 ## Next steps
-
-`lc init` commits nothing: review the files it made, and commit them. It ends by naming the two
-`lc publish` commands that put the project online, privately or publicly, for when you choose to.
 
 ```bash
 cd my-analysis
