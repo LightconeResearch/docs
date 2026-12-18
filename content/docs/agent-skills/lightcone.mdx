@@ -88,7 +88,8 @@ metric, figure or table: every output becomes a single file, so it gets a `type`
 file extension) and the command its script will be called with as soon as it is declared; the script
 itself comes later. Each input is one file under `data/`. The agent asks where each comes from: a
 file on the web or elsewhere on disk is registered with `lc register`, which records where a clone can read it,
-and only a small file written by hand is kept in git.
+and a small file written by hand is kept in git. A file with no other home is added under `data/`,
+and publishing sends it to the project's store.
 
 </Step>
 <Step>
@@ -315,8 +316,9 @@ so it checks the container runtime too.
 <Accordion title="Clones and file contents">
 
 The project's `.gitattributes` sends `data/` and `results/` to git-annex, so a plain
-`git add` of code and specification anywhere does the right thing. A data file is the exception: the
-agent brings it in with `lc register`, from its URL or its path, so that a clone can read it. A
+`git add` of code and specification anywhere does the right thing. A data file that has a home
+elsewhere, a URL or a shared disk, is the exception: the agent registers it from there with
+`lc register`, so that a clone reads it from its source. A
 `git add` that fails on a filter means the working tree isn't set up: in a fresh clone, `lc init`
 fixes it, and the agent doesn't commit past the error. A file whose content isn't in this clone is
 fetched by `lc fetch`, and by `lc materialize` when a recipe needs it.
@@ -354,8 +356,8 @@ Previewing the report needs Node.js and MyST; the agent asks before installing t
 ## Publishing
 
 The project itself is the publishable object: there is no export step. `lc publish` puts the
-committed project on GitHub and the bytes of its results in a store of their own; each input has to
-be in git or registered with a route a clone can read it from. Two choices are yours. The agent asks
+committed project on GitHub and the bytes of its results and data in a store of their own; a
+registered input stays with its source. Two choices are yours. The agent asks
 for both, lays out the options and recommends neither, and in a headless run it leaves the project
 offline:
 

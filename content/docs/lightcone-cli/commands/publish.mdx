@@ -1,10 +1,10 @@
 ---
 title: lc publish
-description: Put the committed analysis on GitHub, and the bytes of its results in the project's store.
+description: Put the committed analysis on GitHub, and the bytes of its results and data in the project's store.
 ---
 
 Publish the committed analysis: its commits to a repository on GitHub, and the bytes git-annex keeps
-for its results and container images to the project's *store*. Run again, it sends whatever GitHub
+for its results, its data and its container images to the project's *store*. Run again, it sends whatever GitHub
 and the store lack. It publishes the current branch as committed; uncommitted changes are counted
 and left out.
 
@@ -54,13 +54,14 @@ collaborator needs only `git clone` and `lc init`, then `lc fetch` reads from th
 
 ## What it sends
 
-- **Inputs are checked, not sent.** Before sending anything, `lc` follows the committed results to
-  the inputs they were made from, at every commit their records name. Each annexed input has to be
-  readable from an address [registered](/lightcone-cli/commands/register) for it, and git-annex is
-  asked whether the address holds it; an input without one blocks the release. An input git stores
-  travels with the commits.
-- **Bytes first, then commits.** The bytes of each annexed result, and of each container image, go
-  to the store; then git-annex's log of where they are, and the branch, go to GitHub together. Where
+- **The project's own files, not registered ones.** The store gets every annexed file of the commit:
+  results, the data added under `data/`, container images, and what the results were made from, at
+  every commit their records name. A file [registered](/lightcone-cli/commands/register) from outside
+  the project is never sent, even where this clone holds a copy: clones read it from its source. One
+  that no SSH or HTTPS address reaches, such as a folder only this machine mounts, gets a warning,
+  since clones on other machines can't fetch it. A file git stores travels with the commits.
+- **Bytes first, then commits.** The bytes go to the store; then git-annex's log of where they are,
+  and the branch, go to GitHub together. Where
   some bytes couldn't be sent, neither goes, and publishing again picks up from what the store
   already took.
 - **A result is sent only as its record gives it.** One whose bytes aren't its record's, edited by
@@ -99,10 +100,10 @@ store lacks, commits GitHub lacks, or what blocks a release. It needs no confirm
 ## The JSON report
 
 `ok` is false when something blocked the release, and `published` says whether GitHub and the store
-hold all of the commit. `sent` lists the files this call sent to the store, each a `result` or an
-`image`, and in check mode `unsent` those it would send. `inputs` gives each annexed input the
-results that need it and the addresses that answered for it, `failed` what blocked the release and
-why, and `nowhere` the files whose bytes are in neither this clone nor the store. `commits` and
+hold all of the commit. `sent` lists the files this call sent to the store, each a `result`, an
+`input`, an `image` or another `file`, and in check mode `unsent` those it would send. `failed` gives
+what blocked the release and why, `nowhere` the files whose bytes are in neither this clone nor the
+store, and `warnings` what doesn't block it, such as a registered file no SSH address reaches. `commits` and
 `unpushed` count the commits sent and still to send, and `uncommitted` the changes left out.
 
 ## Examples

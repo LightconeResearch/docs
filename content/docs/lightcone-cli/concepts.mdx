@@ -201,8 +201,8 @@ Both take `--json`. In the check's report, `up_to_date` is the key to test.
 
 ## Publishing
 
-`lc publish` puts a project online: its commits on GitHub, and the annexed bytes of its results and
-container images in the project's *store*. The first publication names the repository, who can read
+`lc publish` puts a project online: its commits on GitHub, and the annexed bytes of its results, its
+data and its container images in the project's *store*. The first publication names the repository, who can read
 it, and where its data lives:
 
 ```bash
@@ -216,11 +216,13 @@ then on, `lc publish` with no argument sends what GitHub and the store lack, the
 commits. `--public` makes the repository readable by anyone, permanently, and needs a `license` under
 `[project]` in `pyproject.toml`.
 
-The store doesn't take inputs. An annexed input has to be readable where it comes from, registered
-with [`lc register`](/lightcone-cli/commands/register), and `lc publish` refuses to publish one that
-has no such address. An input git stores travels with the commits: a small file made by hand, with
-no other home, can stay in git if a line of `data/.gitattributes` names it before you first add it,
-such as `bands.csv annex.largefiles=nothing`.
+The store takes the project's own files: a data file you add under `data/` goes there with the
+results, and whoever can read the store can read it. A file registered from outside the project
+with [`lc register`](/lightcone-cli/commands/register) is never sent: clones read it from where it
+was registered, and `lc publish` warns about one that no SSH or HTTPS address reaches. An input git
+stores travels with the commits: a small file made by hand, with no other home, can stay in git if a
+line of `data/.gitattributes` names it before you first add it, such as
+`bands.csv annex.largefiles=nothing`.
 
 ## Where to next
 
