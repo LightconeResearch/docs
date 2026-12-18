@@ -55,7 +55,11 @@ has stopped; local containers may require separate termination through their run
   executing, as a run does, so what you probe is what a recipe gets.
 - **Sees the project as it stands.** The command runs on the working tree, uncommitted edits
   included, and needs no commit. It downloads no data: a file whose bytes this clone lacks is read
-  where a repository on this machine holds them, and left out where none does.
+  where a repository on this machine holds them, and left out where none does. A file the analysis
+  declares at another commit, of its own history or of another repository, is at
+  `.lightcone/commits/<commit>/<path>`, where a run gives it, once this machine holds its bytes:
+  [`lc fetch`](/lightcone-cli/commands/fetch) brings them. If the analysis doesn't validate, none
+  is shown, a note says why, and the command runs.
 - **Applies the recipe policy.** The project tree is read-only apart from `results/`, declared
   inputs are readable, undeclared tools don't execute. On a containerized project, the command runs
   inside the committed image (which must already be built: the probe never builds).

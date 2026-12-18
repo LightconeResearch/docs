@@ -59,7 +59,9 @@ collaborator needs only `git clone` and `lc init`, then `lc fetch` reads from th
   every commit their records name. A file [registered](/lightcone-cli/commands/register) from outside
   the project is never sent, even where this clone holds a copy: clones read it from its source. One
   that no SSH or HTTPS address reaches, such as a folder only this machine mounts, gets a warning,
-  since clones on other machines can't fetch it. A file git stores travels with the commits.
+  since clones on other machines can't fetch it. A file git stores travels with the commits. A file
+  of another repository that the analysis reads is that repository's to publish: nothing of it is
+  sent.
 - **Bytes first, then commits.** The bytes go to the store; then git-annex's log of where they are,
   and the branch, go to GitHub together. Where
   some bytes couldn't be sent, neither goes, and publishing again picks up from what the store

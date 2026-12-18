@@ -14,14 +14,18 @@ and no cluster is used.
 lc fetch [OPTIONS] [TARGETS...]
 ```
 
-With no targets, every result. A target narrows the fetch to:
+With no targets, every result the working tree makes. A target narrows the fetch to:
 
 - `fit`: the output `fit`'s result in every universe that has it.
 - `fit#baseline`: exactly one result.
 - `points`: an input, by its id.
 - `previous.points`: an input of an analysis the project declares, here `previous`, at its commit.
+- `previous.fit`: a result read from that analysis at its commit, or `previous.fit#baseline` for one
+  universe.
 
-Only these: what a result reads isn't fetched with it. A target that matches nothing is an error
+That analysis can be the project's own at another commit, or one of another repository. A file of
+another repository is fetched into `lc`'s clone of that repository, under `.lightcone/clones/`,
+with its commit first. Only these: what a result reads isn't fetched with it. A target that matches nothing is an error
 listing the results and inputs that exist.
 
 ## What it fetches
@@ -32,6 +36,9 @@ listing the results and inputs that exist.
 - **Inputs, when named.** A [registered](/lightcone-cli/commands/register) file verified in its
   mounted archive is available in place, and isn't copied. Anything else this clone lacks is brought
   into it.
+- **Results read at a commit, when named.** One whose record holds at that commit is fetched as an
+  input is. One whose record doesn't isn't fetched, and `failed` gives the reason a run wouldn't
+  read it.
 - **Only what git-annex keeps.** A file whose bytes another tool keeps, Git LFS for example, is
   reported as not fetched, with that tool's name.
 

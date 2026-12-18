@@ -114,6 +114,13 @@ git-annex fetches content from wherever a copy is recorded. GitHub takes only th
 A plain `git push` sends the commits only: other clones then find those results missing, until
 `lc publish`, run from a clone that holds their bytes, sends them.
 
+An analysis can also read another analysis at a fixed commit, of the project's own history or of
+another repository, as [ASTRA](/astra) declares it. `lc` reads those results through their records,
+as it reads its own: one whose record doesn't hold at its commit blocks what reads it, and no recipe
+runs to remake it. A run fetches what its recipes read, and `lc fetch` what you name. For another
+repository, `lc` keeps a clone of it under `.lightcone/clones/`, with nothing checked out: it is a
+cache, which the next run makes again if you delete it.
+
 ## What each result records
 
 An output has a result in each universe that builds it, at `results/<universe>/<output>.<format>`,
