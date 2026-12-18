@@ -62,8 +62,7 @@ only `astra.yaml` and `AGENTS.md`, adds the data files you hand it under `data/`
 analysis code.
 
 `lc init` sets up the project: an empty specification, a uv project, a git repository that keeps data
-in git-annex, and a MyST report. It is safe to run again, never
-overwrites what you wrote, and commits nothing.
+in git-annex, and a MyST report. It is safe to run again and never overwrites what you wrote.
 
 The interview then goes through four stages, each announced with a banner so you can follow, and
 each ending with a write to `astra.yaml`:
@@ -85,10 +84,9 @@ back until you have one. The answer becomes the analysis's `label`.
 The agent asks you to walk through the analysis: what goes in, what comes out. It records the
 inputs and outputs, keeping to one flat analysis however many stages it has, and one output for each
 metric, figure or table: every output becomes a single file, so it gets a `type`, a `format` (its
-file extension) and the command its script will be called with as soon as it is declared; the script
-itself comes later. Each input is one file under `data/`. The agent asks where each comes from: a
-file on the web or elsewhere on disk is registered with `lc register`, which records where a clone can read it,
-and a small file written by hand is kept in git.
+file extension) and the command its script will be called with as soon as it is declared. Each input
+is one file under `data/`. The agent asks where each comes from: a file on the web or elsewhere on
+disk is registered with `lc register`, and a small file written by hand is kept in git.
 
 </Step>
 <Step>
@@ -104,13 +102,12 @@ goes straight to identifying decisions. See [The literature pass](#the-literatur
 ### Finalizing
 
 The agent asks whether anything else should inform the analysis. It then writes the baseline
-universe in `astra.yaml`, selecting for each decision the option you settled on, validates the
-specification (checking every quote, if any were extracted) until it is clean, and writes the
-analysis's `description` now that the structure is stable. It writes `AGENTS.md`: how to work in the
-project, the commands it uses, and the scoping outcome in its Project Notes (the constraints you
-mentioned, the avenues considered and rejected, quirks of the data). It ends with a summary of
-decisions, outputs and prior insights for you to confirm, and offers to make the project's first
-commit.
+universe in `astra.yaml`, selecting for each decision the option you settled on, validates the specification (checking every quote, if any
+were extracted) until it is clean, and writes the analysis's `description` now that the structure is
+stable. It writes `AGENTS.md`: how to work in the project, the commands it uses, and the scoping
+outcome in its Project Notes (the constraints you mentioned, the avenues considered and rejected,
+quirks of the data). It ends with a summary of decisions, outputs and prior insights for you to
+confirm, and offers to make the project's first commit.
 
 </Step>
 </Steps>
@@ -246,11 +243,10 @@ Upgrading `lc` invalidates nothing.
 ### Keeping the specification and the code in step
 
 A decision added in code goes into `astra.yaml` and every universe; a renamed output gets its
-recipe updated; anything removed is validated again. Editing a script under `src/` doesn't make a
-result stale by itself, since a result is made from its command, its decisions and what it reads,
-not from the code the command runs: after editing a script, the agent remakes what it produces with
-`lc materialize --refresh`, and declares the script as an input where changes to it should always
-cascade.
+recipe updated; anything removed is validated again. Editing a script under `src/` doesn't make an
+output stale by itself, since an output's identity is its recipe and decisions: after editing a
+script, the agent remakes what it produces with `lc materialize --refresh`, and declares a script as
+an input when changes to it should always cascade.
 
 ## When something fails
 
@@ -260,9 +256,6 @@ the remedy rather than working around it. A few cases need more than the message
 <Accordions>
 <Accordion title="Refusals before a run starts">
 
-- **A specification that doesn't validate**: every command that reads the analysis refuses it and
-  lists ASTRA's diagnostics, so the agent fixes the specification. The commonest after an edit is
-  `INPUT_NOT_TRACKED`, a newly declared input whose file isn't in git yet.
 - **Uncommitted changes**: every output is committed with the code that produced it, so the agent
   commits its edits. Stray files in `results/` and `.astra/` are not its to commit, and it discards
   them.
@@ -315,12 +308,10 @@ so it checks the container runtime too.
 <Accordion title="Clones and file contents">
 
 The project's `.gitattributes` sends `data/` and `results/` to git-annex, so a plain
-`git add` of code and specification anywhere does the right thing. A data file that has a home
-elsewhere, a URL or a shared disk, is the exception: the agent registers it from there with
-`lc register`, so that a clone reads it from its source. A
-`git add` that fails on a filter means the working tree isn't set up: in a fresh clone, `lc init`
-fixes it, and the agent doesn't commit past the error. A file whose content isn't in this clone is
-fetched by `lc fetch`, and by `lc materialize` when a recipe needs it.
+`git add` anywhere does the right thing. A `git add` that fails on a filter means the working tree
+isn't set up: in a fresh clone, `lc init` fixes it, and the agent doesn't commit past the error. A
+file whose content isn't in this clone is fetched by `lc fetch`, and by `lc materialize` when a
+recipe needs it.
 
 </Accordion>
 </Accordions>
