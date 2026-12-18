@@ -45,14 +45,14 @@ git-annex, so you don't need DataLad, but DataLad commands work on the project: 
 `.gitattributes`, written by `lc init`, sends data and results to git-annex and keeps everything
 else in git:
 
-| Path                            | Stored by | Why                                                           |
-| ------------------------------- | --------- | ------------------------------------------------------------- |
-| `data/`                         | git-annex | Input data, which can be large                                |
-| `results/`                      | git-annex | Outputs, which can be large                                   |
-| `.astra/`                       | git       | ASTRA's records, readable on a clone that has fetched no data |
-| `README.md`, in any folder      | git       | Readable on GitHub and in a plain clone                       |
-| `.datalad/environments/*/image` | git-annex | Container images, for containerized projects                  |
-| Everything else                 | git       | The spec, code, lock and report                               |
+| Path                              | Stored by | Why                                                    |
+| --------------------------------- | --------- | ------------------------------------------------------ |
+| `data/`                           | git-annex | Input data, which can be large                         |
+| `results/`                        | git-annex | Outputs, which can be large                            |
+| `.astra/`                         | git       | Readable on a clone that has fetched no data           |
+| `README.md`, in any folder        | git       | Readable on GitHub and in a plain clone                |
+| `.datalad/environments/*/image`   | git-annex | Container images, for containerized projects           |
+| Everything else                   | git       | The spec, code, lock and report                        |
 
 A result whose output is a `figure`, `metric`, `table` or `report` is the exception: `lc` commits it
 to git itself, whatever its size and whatever `.gitattributes` says, so GitHub and a plain clone show
@@ -104,22 +104,18 @@ too. `lc build` registers each image in `.datalad/config` the way
 A clone carries the history, the spec, the code, every [record](#what-each-result-records) and the
 results git stores, but only pointers for annexed files. `lc fetch` fetches a file's content when you
 need it, and `lc materialize` fetches the declared inputs and results its recipes read on its own.
-`lc status` needs neither the inputs' content nor the results': with git-annex's default backend, a
-pointer names its file's SHA-256 hash, which ASTRA compares with the record. So on a clone that has
-fetched nothing, `lc status` tells you where every result stands, and marks each one whose bytes are
-elsewhere as unfetched.
+`lc status` needs neither the inputs' content nor the results', so on a clone that has fetched
+nothing it tells you where every result stands.
 
-git-annex fetches content from wherever a copy is recorded. GitHub takes only the git history, so
-[`lc publish`](#publishing) sends the commits there and the annexed results to the project's store.
-A plain `git push` sends the commits only: other clones then find those results missing, until
-`lc publish`, run from a clone that holds their bytes, sends them.
+git-annex fetches content from wherever a copy is recorded. [`lc publish`](#publishing) sends the
+commits to GitHub and the annexed files to the project's store.
 
 An analysis can also read another analysis at a fixed commit, of the project's own history or of
 another repository, as [ASTRA](/astra) declares it. `lc` reads those results through their records,
 as it reads its own: one whose record doesn't hold at its commit blocks what reads it, and no recipe
 runs to remake it. A run fetches what its recipes read, and `lc fetch` what you name. For another
 repository, `lc` keeps a clone of it under `.lightcone/clones/`, with nothing checked out: it is a
-cache, which the next run makes again if you delete it.
+cache, which the next run makes again if it is missing.
 
 ## What each result records
 
@@ -129,14 +125,12 @@ record of it, in `.astra/records/`, in the same folders as the result and named 
 `.json` added. The record gives:
 
 1. **The result:** the hash and size of its file.
-2. **The commit** the run started from.
-3. **The inputs:** the hash and size of each file its recipe read.
-4. **The environment:** `urn:lightcone:env:` and a hash of the lock, the Python version, uv's
-   install settings, and the container image's declaration if the project declares one.
+2. **The inputs:** the hash and size of each file its recipe read.
+3. **The environment:** the lock, the Python interpreter, and the container image if the project
+   declares one.
 
-The record also names the runner, `lightcone-cli` and its version, and when the recipe ran.
-`lc status` and `lc materialize` ask ASTRA's checker to compare each record with the project, and
-give each result a state:
+The record also names the git commit the run started from. `lc status` and `lc materialize` ask
+ASTRA's checker to compare each record with the project, and give each result a state:
 
 | State     | Meaning                                                                                    | What `lc materialize` does |
 | --------- | ------------------------------------------------------------------------------------------ | -------------------------- |
@@ -151,18 +145,16 @@ re-locks the whole project, and remaking days of computation for that would be w
 names the commit the result was made at, and that commit's `uv.lock` rebuilds its environment if
 you need it.
 
-To remake behind results as well, before a release for example, add `--refresh`, which remakes every
-result whatever its state, or each one you name:
+To remake behind results as well, before a release for example, add `--refresh`:
 
 ```bash
 lc materialize "$CLUSTER" --refresh
 ```
 
-No option skips a stale result. Editing a script makes nothing stale unless the analysis declares
-the script as an input: name the results that use it to `--refresh`, which remakes them.
+`--refresh` remakes `ok` results too, or only the ones you name, and no option skips stale ones.
+Editing a script makes nothing stale unless the analysis declares the script as an input.
 
-A result edited by hand is stale too: its bytes are no longer the ones its record gives, and
-`lc materialize` makes it again.
+A result edited by hand is stale too: its bytes are no longer the ones its record gives.
 
 An `ok` or `behind` result whose bytes this clone lacks, and one of its remotes holds, is also
 *unfetched*: that takes a transfer, not compute. `lc fetch` brings it, and a run fetches it only where
@@ -209,8 +201,8 @@ Both take `--json`. In the check's report, `up_to_date` is the key to test.
 ## Publishing
 
 `lc publish` puts a project online: its commits on GitHub, and the annexed bytes of its results, its
-data and its container images in the project's *store*. The first publication names the repository, who can read
-it, and where its data lives:
+data and its container images in the project's *store*. The first publication names the repository,
+who can read it, and where its data lives:
 
 ```bash
 lc publish github.com/OWNER/my-analysis --private --data github-lfs
@@ -226,10 +218,7 @@ commits. `--public` makes the repository readable by anyone, permanently, and ne
 The store takes the project's own files: a data file you add under `data/` goes there with the
 results, and whoever can read the store can read it. A file registered from outside the project
 with [`lc register`](/lightcone-cli/commands/register) is never sent: clones read it from where it
-was registered, and `lc publish` warns about one that no SSH or HTTPS address reaches. An input git
-stores travels with the commits: a small file made by hand, with no other home, can stay in git if a
-line of `data/.gitattributes` names it before you first add it, such as
-`bands.csv annex.largefiles=nothing`.
+was registered, and `lc publish` warns about one that no SSH or HTTPS address reaches.
 
 ## Where to next
 
