@@ -1,4 +1,4 @@
-import { source } from '@/lib/source';
+import { getPageMeta, source } from '@/lib/source';
 import {
   DocsBody,
   DocsDescription,
@@ -11,18 +11,18 @@ import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import { getPageImageUrl, getPageMarkdownUrl, gitConfig } from '@/lib/shared';
+import { appName, getPageImageUrl, getPageMarkdownUrl, gitConfig, siteUrl } from '@/lib/shared';
 
 export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const markdownUrl = getPageMarkdownUrl(page).url;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={toc} full={page.data.full}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0 font-medium text-(--lc-color-blue-ink)">{page.data.description}</DocsDescription>
       <div className="flex flex-row gap-2 items-center border-b pb-6">
@@ -53,11 +53,33 @@ export async function generateMetadata(props: PageProps<'/[[...slug]]'>): Promis
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
+  const { pageTitle, fullTitle, description } = getPageMeta(page);
+  const imageUrl = getPageImageUrl(page).url;
+
   return {
-    title: page.data.title,
-    description: page.data.description,
+    title: pageTitle,
+    description,
     openGraph: {
-      images: getPageImageUrl(page).url,
+      title: fullTitle,
+      description,
+      // The page's canonical address stays on the production site, even from a preview.
+      url: new URL(page.url, siteUrl).href,
+      siteName: appName,
+      type: 'website',
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: fullTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: fullTitle,
+      description,
+      images: [imageUrl],
     },
   };
 }

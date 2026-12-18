@@ -7,7 +7,8 @@ published at <https://docs.lightconeresearch.org>.
 
 The site is built with [Fumadocs](https://fumadocs.dev) on Next.js, and deployed
 to Vercel from `main`, with a preview deployment for each pull request. It needs
-Node.js 22 or later.
+Node.js 22.15 or later (or 23.5 or later on the 23 line), as `engines` in
+`package.json` says.
 
 ```bash
 npm install
