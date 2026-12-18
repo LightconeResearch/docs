@@ -43,9 +43,6 @@ name it as a complete ref in the page's frontmatter, on a block with `:universe:
 astra_universe: universes.alternate
 ```
 
-MyST warns that it ignores the `astra_universe` and `astra_scope` frontmatter keys; MySTRA reads them
-from the page itself.
-
 The SDK validates the complete project before rendering. Structural or reference errors are reported
 through MyST with their source file, JSON Pointer and line, and validation code; MySTRA does not
 publish a partial resolved bundle. The affected syntax remains visibly represented by fallback error
@@ -66,10 +63,6 @@ analysis declared at a commit is read from that commit. Every materialized resul
 table, metric or report output, in every universe, is handed to MyST's asset pipeline, which hashes
 and copies it into the build. The results of `data` outputs are neither read nor copied: a placed
 data output shows its label and its result's file path.
-
-MySTRA needs no records to render a result. ASTRA's records of the results, under
-`.astra/records/`, reach a rich theme through the SDK's status report, as provenance; a result whose
-record is missing or stale is still shown.
 
 ## Caching and live reload
 

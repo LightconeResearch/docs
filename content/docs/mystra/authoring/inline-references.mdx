@@ -70,8 +70,7 @@ Because the citations go through MyST, they participate in the project bibliogra
 
 ## Errors and fallbacks
 
-Inline surfaces degrade gracefully rather than breaking the page: a `{astra:cite}` on a non-citable
-path renders a small inline error token, so a typo is visible in the preview without hiding the
-surrounding prose. A path that cannot be resolved (unknown id, missing scope) still renders a plain
-label from the path, which reads as ordinary text; only the warning that `myst build` prints for it
-shows the typo.
+Inline surfaces degrade gracefully rather than breaking the page: a path that cannot be resolved
+(unknown id, missing scope) still renders a plain label from the path, and a `{astra:cite}` on a
+non-citable path renders a small inline error token — so a typo is visible in the preview without
+hiding the surrounding prose.

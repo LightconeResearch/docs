@@ -56,9 +56,8 @@ The LRG3 bin gives $D_V/r_d =$
 {astra:value col=DV_over_rd where="tracer=lrg3" err=DV_over_rd_std}`outputs.bao_distance_table`.
 ```
 
-The filter should select **exactly the row you mean**: if several rows match, the first one is used.
-If no row matches, the role renders an inline error naming the filter, so a stale filter is visible
-in the preview rather than silently wrong.
+The filter must select **exactly the row you mean** — if no row matches, the role renders an inline
+error naming the filter, so a stale filter is visible in the preview rather than silently wrong.
 
 ## Metric outputs
 

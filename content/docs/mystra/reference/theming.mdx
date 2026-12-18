@@ -243,8 +243,8 @@ theme server:
    carrier;
 2. keep the decoded publication — reports, SDK index, active analysis, universe, and artifact URLs —
    in that provider;
-3. add renderer overrides only for ASTRA nodes, keyed on their `astra-*` classes, and render a node
-   with the normal MyST renderers when its lookup fails;
+3. add renderer overrides only for ASTRA nodes that need interaction, while delegating their visible
+   children to the normal MyST renderers;
 4. resolve an inline trigger through `ref`, show a compact hover/focus preview, and open
    the full record dialog on click;
 5. reset open detail state when the publication object changes during client navigation.
@@ -258,7 +258,8 @@ resolution logic.
 
 For upstream maintainability, block carriers can remain entirely on the stock MyST renderer: the
 neutral block already contains the figure, table, decision, finding, or summary content. The theme
-may add a small wrapper or provenance affordance without replacing that content.
+may add a small wrapper or provenance affordance without replacing that content. Inline ASTRA spans
+are the primary renderer seam for previews and record dialogs.
 
 ## Citation registration
 

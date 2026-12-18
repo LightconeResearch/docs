@@ -137,9 +137,8 @@ editing `astra.yaml`, re-save any `.md` page (or restart the server) to see the 
 myst build --html
 ```
 
-produces a static site in `_build/html/` that you can host anywhere. The results of every figure,
-table, metric and report output are copied and hashed by MyST's asset pipeline, so the output is
-self-contained; a `data` output is named by its result's file path, not copied.
+produces a static site in `_build/html/` that you can host anywhere. All referenced result artifacts
+are copied and hashed by MyST's asset pipeline; the output is fully self-contained.
 
 ## Next steps
 

@@ -4,10 +4,11 @@ description: Address any element of an ASTRA analysis with one dot-separated pat
 ---
 
 A **path** is a dot-separated route through the analysis tree — the same structure as `astra.yaml`,
-and the same dotted spelling the spec itself uses in recipe placeholders such as `{inputs.id}`. Dots
-address elements; slashes are reserved for files. A path is read left-to-right: leading segments
-step into sub-analyses, and the first collection keyword fixes the target. One grammar drives every
-surface: the `{astra}` role, the `{astra}` directive, and the `{astra:*}` variants.
+and the same dotted spelling the spec itself uses in recipe placeholders such as
+`{inputs.id}`. Dots address elements; slashes are reserved for
+files. A path is read left-to-right: leading segments step into sub-analyses, and the first
+collection keyword fixes the target. One grammar drives every surface: the `{astra}` role, the
+`{astra}` directive, and the `{astra:*}` variants.
 
 ```text
 outputs.hubble_diagram                  an output (figure / table / metric / …)
@@ -83,11 +84,7 @@ must use canonical collection names and exact dot-separated segments; leading sl
 segments, and trailing content are errors.
 
 A path names the collection at every level, so it is not an ASTRA address: the output that
-`astra.yaml` addresses as `reconstruction.xi` has the path `reconstruction.outputs.xi`. A path also
-names an element, not a result. For an output's result in another universe, such as
-`reconstruction.xi#alternate`, use the output's path and choose the universe with the `universe` option (see
-[project root and universe](/mystra/reference/configuration#project-root-and-universe));
-`universes` is not a path collection.
+`astra.yaml` addresses as `reconstruction.xi` has the path `reconstruction.outputs.xi`.
 
 ## IDs and labels
 
